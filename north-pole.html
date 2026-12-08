@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Corrupted North Pole Data Center</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky status bar / [workshop+fleet | TERMINAL+signals | weather+corruption] / rack hall / registry / classified archive.
+   Single deliberate look (polar night). Violet is reserved for the anomaly so infection is readable at a glance. */
+:root{
+  color-scheme:dark;
+  --void:#040912; --deep:#081424; --glass:rgba(11,26,44,.58); --glass2:rgba(18,38,62,.55);
+  --line:rgba(143,227,255,.17); --line2:rgba(143,227,255,.34);
+  --text:#dcefff; --dim:#7f9bb8;
+  --ice:#8fe3ff; --pine:#3dffa0; --berry:#ff4766; --gold:#ffcd57; --anomaly:#d36bff;
+  --display:"Chakra Petch","Trebuchet MS",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --infect:.18;
+}
+*{box-sizing:border-box}
+body{background:var(--void);color:var(--text);font:14px/1.45 var(--display);overflow-x:hidden;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:0}#fx{z-index:1}
+#infection{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:var(--infect);mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(190,60,255,.55) 115%),
+  repeating-linear-gradient(0deg,transparent 0 3px,rgba(211,107,255,.05) 3px 4px);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{filter:brightness(1.5)}}
+#scan{position:fixed;inset:0;z-index:41;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(143,227,255,.05),transparent);height:22vh;animation:scan 9s linear infinite}
+@keyframes scan{from{transform:translateY(-30vh)}to{transform:translateY(120vh)}}
+#slices{position:fixed;inset:0;z-index:42;pointer-events:none;overflow:hidden}
+.slice{position:absolute;left:0;right:0;mix-blend-mode:screen}
+
+.wrap{position:relative;z-index:2;max-width:1760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 70px;display:flex;flex-direction:column;gap:14px}
+
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);position:relative;min-width:0}
+.glass::after{content:"";position:absolute;left:12px;right:0;top:0;height:1px;background:linear-gradient(90deg,var(--ice),transparent 60%);opacity:.7}
+
+/* header */
+header.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.star{width:42px;height:42px;background:none;border:0;padding:0;flex:none;filter:drop-shadow(0 0 8px var(--gold))}
+.star svg{width:100%;height:100%;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:clamp(17px,2.2vw,27px);letter-spacing:.06em;text-transform:uppercase;line-height:1.1;text-wrap:balance;text-shadow:0 0 14px rgba(143,227,255,.5)}
+h1 .corr{color:var(--anomaly);display:inline-block;animation:jit 4.2s steps(1) infinite}
+@keyframes jit{0%,90%,100%{transform:none;text-shadow:0 0 10px var(--anomaly)}91%{transform:translate(-3px,1px) skewX(14deg);text-shadow:3px 0 var(--berry),-3px 0 var(--ice)}94%{transform:translate(2px,-1px);text-shadow:-4px 0 var(--pine)}}
+.sub{font:11px var(--mono);color:var(--dim)}
+.stat{display:flex;flex-direction:column;font:10px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.stat b{font:600 18px var(--display);color:var(--text);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.btn{background:var(--glass2);border:1px solid var(--line2);padding:7px 13px;text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600;transition:.2s}
+.btn:hover:not(:disabled){box-shadow:0 0 14px rgba(143,227,255,.45),inset 0 0 12px rgba(143,227,255,.18);transform:translateY(-1px)}
+.btn.red{border-color:var(--berry);color:#ffc2cc}.btn.red:hover:not(:disabled){box-shadow:0 0 16px rgba(255,71,102,.6)}
+.btn.green{border-color:var(--pine);color:#c9ffe4}
+.btn.gold{border-color:var(--gold);color:#ffe9b5}
+.btn.sm{padding:4px 8px;font-size:11px}
+#adminBadge{color:#100a00;background:var(--gold);padding:4px 10px;font-weight:700;letter-spacing:.1em;font-size:11px;animation:blink 1.6s steps(2) infinite}
+
+/* main grid */
+.ops{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "left" "right"}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col.l{grid-area:left}.col.c{grid-area:center}.col.r{grid-area:right}
+@media(min-width:760px){.ops{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"center center" "left right"}}
+@media(min-width:1180px){.ops{grid-template-columns:minmax(270px,1fr) minmax(0,2.15fr) minmax(270px,1fr);grid-template-areas:"left center right"}}
+.panel{padding:14px 14px 16px}
+.panel>h2,.sec>h2{margin:0 0 12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+h2 .tag{margin-left:auto;font:10px var(--mono);letter-spacing:.05em;color:var(--dim);text-transform:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pine);color:var(--pine);box-shadow:0 0 8px currentColor;animation:pulse 1.5s ease-in-out infinite;flex:none;display:inline-block}
+.dot.w{background:var(--gold);color:var(--gold)}.dot.c{background:var(--berry);color:var(--berry);animation-duration:.6s}.dot.a{background:var(--anomaly);color:var(--anomaly)}
+@keyframes pulse{50%{opacity:.3;transform:scale(.75)}}
+@keyframes blink{50%{opacity:.45}}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv>div{background:rgba(3,10,20,.55);border:1px solid var(--line);padding:8px 10px;min-width:0}
+.kv span{display:block;font:10px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.kv b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+canvas.spark{width:100%;height:44px;display:block;margin-top:8px}
+.label{font:10px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin:12px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.meter{height:6px;background:rgba(143,227,255,.12);overflow:hidden;min-width:0}
+.meter i{display:block;height:100%;background:var(--pine);box-shadow:0 0 8px currentColor;transition:width .8s ease,background .4s}
+
+/* conveyors */
+.belt{display:grid;grid-template-columns:62px 1fr 52px;gap:8px;align-items:center;font:11px var(--mono);margin-top:6px}
+.track{height:18px;border:1px solid var(--line);position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(143,227,255,.14) 0 6px,transparent 6px 14px);animation:belt .7s linear infinite}
+@keyframes belt{to{background-position:14px 0}}
+.track em{position:absolute;top:0;left:-20px;font-style:normal;font-size:11px;line-height:16px;animation:ride 6s linear infinite}
+@keyframes ride{to{left:105%}}
+.belt.jam .track,.belt.jam .track em{animation-play-state:paused}
+.belt.jam .track{border-color:var(--berry);box-shadow:inset 0 0 12px rgba(255,71,102,.6)}
+.st{text-align:right;font-weight:600}.ok{color:var(--pine)}.warn{color:var(--gold)}.bad{color:var(--berry)}.anm{color:var(--anomaly)}.icec{color:var(--ice)}
+
+/* fleet */
+#radar{width:100%;max-width:250px;aspect-ratio:1;display:block;margin:0 auto 8px}
+.deer{display:grid;grid-template-columns:72px 1fr 1fr 48px;gap:8px;align-items:center;font:11px var(--mono);padding:4px 0;border-top:1px solid var(--line)}
+.deer.head{color:var(--dim);font-size:9px;text-transform:uppercase;border:0}
+.deer button{background:none;border:0;padding:0;text-align:left;font:600 12px var(--display)}
+.nose{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--berry);box-shadow:0 0 9px 2px var(--berry);margin-left:4px;animation:pulse 1.2s infinite}
+
+/* terminal */
+.term{display:flex;flex-direction:column;height:clamp(430px,68vh,900px);border-color:var(--line2);box-shadow:0 0 40px rgba(60,200,255,.12)}
+@media(min-width:1180px){.term{height:clamp(540px,calc(100vh - 168px),900px)}}
+.netwrap{flex:1;display:flex;flex-direction:column;padding:10px 12px 12px;min-height:240px}.netwrap .label{margin-top:0}
+.topobox{flex:1;position:relative;min-height:200px}
+.thead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(3,10,20,.6)}
+.thead .name{font:600 12px var(--mono);margin-right:auto;display:flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:transparent;border:1px solid var(--line);padding:3px 9px;font:11px var(--mono);color:var(--dim)}
+.chip[aria-pressed="true"]{background:rgba(143,227,255,.16);border-color:var(--ice);color:var(--text);box-shadow:0 0 10px rgba(143,227,255,.3)}
+.tbody{position:relative;flex:1;min-height:0;background:rgba(2,7,14,.78)}
+#log{position:absolute;inset:0;overflow-y:auto;padding:10px 12px;font:12px/1.65 var(--mono);scrollbar-width:thin;contain:strict}
+.ln{display:grid;grid-template-columns:62px 92px 1fr;gap:8px;animation:lnin .28s ease-out;word-break:break-word}
+@keyframes lnin{from{opacity:.2;transform:translateX(-8px);filter:brightness(2.4)}}
+.ln time{color:#54708d}.ln .lv{font-weight:600}.ln .msg{min-width:0;white-space:pre-wrap}
+.INFO .lv{color:var(--ice)}.SUCCESS .lv{color:var(--pine)}.WARNING .lv{color:var(--gold)}.CRITICAL .lv{color:var(--berry)}
+.CRITICAL .msg{color:#ffb3c0;text-shadow:0 0 8px rgba(255,71,102,.55)}.CRITICAL{background:linear-gradient(90deg,rgba(255,71,102,.13),transparent 80%)}
+.TOY .lv{color:#7dffc4}.COMMS .lv{color:#ffe6a3}.AI .lv{color:#79b8ff}.AI .msg{color:#bcd9ff}
+.ANOMALY .lv,.ANOMALY .msg{color:var(--anomaly);text-shadow:0 0 9px rgba(211,107,255,.7)}.ANOMALY{background:linear-gradient(90deg,rgba(211,107,255,.12),transparent 80%)}
+.CMD .lv,.CMD .msg{color:#fff}.OUT .lv{color:var(--dim)}
+.hl-n{color:var(--gold)}.hl-p{color:var(--ice);text-decoration:underline dotted}.hl-s{color:#a8ffcf}.hl-k{color:#ff9db0;font-weight:600}
+#jump{position:absolute;right:14px;bottom:10px}
+.poi:focus{outline:0}.poi:focus-visible circle.p{stroke:#fff;stroke-width:3}
+@media(max-width:560px){.ln{margin-bottom:5px}.thead .chips{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto}.thead .name{flex:1 1 100%}header.bar{gap:8px 18px}.stat b{font-size:15px}.ln{grid-template-columns:auto 1fr;gap:0 8px}.ln .msg{grid-column:1/-1;padding-left:10px;border-left:1px solid var(--line)}#log{font-size:11px}}
+.prompt{display:flex;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font:13px var(--mono);background:rgba(3,10,20,.75)}
+.prompt label{color:var(--pine);white-space:nowrap}
+.prompt input{flex:1;min-width:0;background:transparent;border:0;outline:0;caret-color:var(--pine);font-family:var(--mono)}
+.prompt:focus-within{box-shadow:inset 0 0 0 1px var(--pine)}
+.quick{display:flex;gap:5px;padding:0 12px 10px;overflow-x:auto;background:rgba(3,10,20,.75)}
+
+/* signal monitors (visual audio) */
+.signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+@media(min-width:900px){.signals{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sig{min-width:0}.sig canvas{width:100%;height:50px;display:block;background:rgba(2,7,14,.7);border:1px solid var(--line)}
+.sig .label{margin:0 0 4px}
+.sig.ring canvas{border-color:var(--berry);box-shadow:0 0 16px rgba(255,71,102,.7)}
+
+/* rack hall */
+.sec{padding:16px}
+.hall{position:relative;padding-top:34px}
+#lights{position:absolute;left:0;top:0;width:100%;height:46px;pointer-events:none;overflow:visible}
+.bulb{animation:tw 1.4s ease-in-out infinite;filter:drop-shadow(0 0 5px currentColor);fill:currentColor}
+@keyframes tw{50%{opacity:.22}}
+.racks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+@media(min-width:600px){.racks{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1100px){.racks{grid-template-columns:repeat(12,minmax(0,1fr))}}
+.rack{background:linear-gradient(180deg,#0d1f35,#050c17);border:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;transition:.2s;min-width:0}
+.rack:hover{border-color:var(--ice);transform:translateY(-3px);box-shadow:0 8px 20px rgba(60,200,255,.2)}
+.u{height:9px;background:#0a1626;border:1px solid rgba(143,227,255,.1);display:flex;align-items:center;gap:3px;padding:0 3px}
+.u i{width:3px;height:3px;border-radius:50%;background:var(--pine);box-shadow:0 0 5px var(--pine)}
+.u b{margin-left:auto;height:2px;background:var(--ice);opacity:.5;transition:width .35s}
+.rack small{font:10px var(--mono);color:var(--dim);display:flex;justify-content:space-between;gap:4px}
+.rack.hot{border-color:var(--gold)}.rack.hot .u i{background:var(--gold);box-shadow:0 0 5px var(--gold)}
+.rack.inf{border-color:var(--anomaly);animation:infr 1.8s steps(3) infinite}.rack.inf .u i{background:var(--anomaly);box-shadow:0 0 6px var(--anomaly)}
+@keyframes infr{50%{box-shadow:0 0 18px rgba(211,107,255,.55);filter:hue-rotate(25deg)}}
+#topo{position:absolute;inset:0;width:100%;height:100%;display:block;background:rgba(2,7,14,.55);border:1px solid var(--line)}
+
+/* weather */
+.cities{list-style:none;padding:0;margin:0;font:11px var(--mono)}
+.cities li{display:grid;grid-template-columns:1fr auto 58px;gap:8px;padding:5px 0;border-top:1px solid var(--line);align-items:center}
+#storm{width:100%;height:130px;display:block;border:1px solid var(--line);margin-top:8px;background:#030b16}
+
+/* corruption */
+.gauge{position:relative;width:min(190px,100%);margin:0 auto}
+.gauge svg{width:100%;display:block;transform:rotate(135deg)}
+.gauge .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .v b{font-size:36px;font-variant-numeric:tabular-nums;text-shadow:0 0 16px var(--anomaly)}
+.gauge .v span{font:11px var(--mono);letter-spacing:.15em}
+.anoms{list-style:none;margin:0;padding:0;font:11px var(--mono);display:flex;flex-direction:column;gap:5px;min-height:130px}
+.anoms li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:rgba(211,107,255,.09);border:1px solid rgba(211,107,255,.35);padding:5px 8px;animation:lnin .4s}
+.fw{display:grid;grid-template-columns:96px 1fr 38px;gap:8px;align-items:center;font:11px var(--mono);margin-top:5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* registry */
+.reg-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.reg-grid{grid-template-columns:minmax(0,1fr) 300px}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.field{background:rgba(2,8,16,.85);border:1px solid var(--line2);padding:8px 11px;font:13px var(--mono);min-width:0;max-width:100%}
+select.field{padding:7px 8px}
+select option{background:#081424}
+#q{flex:1 1 200px}
+.tscroll{max-height:560px;overflow:auto;border:1px solid var(--line);background:rgba(2,8,16,.55);scrollbar-width:thin}
+table{width:100%;border-collapse:separate;border-spacing:0 5px;padding:0 6px;font-size:13px}
+thead th{position:sticky;top:0;background:#081628;z-index:3;text-align:left;padding:0;border-bottom:1px solid var(--line2)}
+th button{width:100%;background:none;border:0;padding:10px;text-align:left;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+th[aria-sort] button{color:var(--ice)}
+th[aria-sort="ascending"] button::after{content:" ▲"}th[aria-sort="descending"] button::after{content:" ▼"}
+th.plain{padding:10px;font:600 11px var(--mono);color:var(--gold);text-transform:uppercase}
+tbody td{padding:9px 10px;border-block:1px solid var(--rc);background:var(--rb)}
+tbody td:first-child{border-left:1px solid var(--rc);box-shadow:inset 3px 0 0 var(--rc)}
+tbody td:last-child{border-right:1px solid var(--rc)}
+tr.nice{--rc:rgba(61,255,160,.42);--rb:rgba(61,255,160,.07)}
+tr.naughty{--rc:rgba(255,71,102,.5);--rb:rgba(255,71,102,.1)}
+tr.exceptional{--rc:var(--gold);--rb:rgba(255,205,87,.11)}
+tbody tr{transition:filter .2s}
+tbody tr:hover{filter:brightness(1.45)}
+tbody td{box-shadow:inset 0 9px 12px -12px var(--rc),inset 0 -9px 12px -12px var(--rc)}
+tbody td:first-child{box-shadow:inset 3px 0 0 var(--rc),inset 14px 0 18px -12px var(--rc)}
+tr.exceptional td{border-block-width:2px;animation:goldp 2.8s ease-in-out infinite}
+tr.exceptional td:first-child{border-left-width:2px}tr.exceptional td:last-child{border-right-width:2px}
+@keyframes goldp{50%{box-shadow:inset 0 14px 16px -12px var(--gold),inset 0 -14px 16px -12px var(--gold)}}
+tr.flash td{animation:flash 1s}
+@keyframes flash{25%{filter:brightness(2.6)}}
+.nm{font-weight:700;font-size:14px}
+.score{display:grid;grid-template-columns:30px minmax(40px,90px);gap:7px;align-items:center;font:600 12px var(--mono)}
+.pill{display:inline-block;padding:2px 8px;border:1px solid currentColor;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.empty{padding:34px;text-align:center;color:var(--dim);font-family:var(--mono)}
+.mobile-sort{display:none}
+@media(max-width:700px){
+  .mobile-sort{display:flex;gap:6px;flex:1 1 100%}.mobile-sort select{flex:1}
+  .tscroll{max-height:70vh}
+  table,tbody{display:block;width:100%}thead{display:none}
+  tbody{padding:4px 0}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px;border:1px solid var(--rc);background:var(--rb);box-shadow:0 0 14px -7px var(--rc)}
+  tr.exceptional{border-width:2px}
+  tbody td,tbody td:first-child,tbody td:last-child{border:0;background:none;box-shadow:none!important;padding:6px 10px;min-width:0;animation:none}
+  tbody td::before{content:attr(data-l);display:block;font:9px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+  tbody td:first-child,tbody td.actc{grid-column:1/-1}
+}
+.stats{display:flex;flex-direction:column;gap:10px;min-width:0}
+#hist{width:100%;height:100px;display:block}
+.toplist{font:11px var(--mono);display:flex;flex-direction:column;gap:5px}
+.toplist div{display:grid;grid-template-columns:96px 1fr 24px;gap:8px;align-items:center}
+#adminBar{border:1px dashed var(--gold);background:rgba(255,205,87,.08);padding:12px;margin-bottom:12px;box-shadow:inset 0 0 30px rgba(255,205,87,.1)}
+#adminBar h3{margin:0 0 8px;color:var(--gold);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}
+.form label{display:flex;flex-direction:column;gap:3px;font:10px var(--mono);color:var(--dim);text-transform:uppercase;min-width:0}
+.form .field{width:100%}
+
+/* archive */
+.vaults,.journal{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:640px){.vaults{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.vaults,.journal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.file{border:1px dashed var(--line2);background:rgba(3,10,20,.6);padding:12px;text-align:left;display:flex;flex-direction:column;gap:5px;transition:.2s;min-width:0}
+.file b{font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.file span{font:11px var(--mono);color:var(--dim)}
+.file:hover{border-color:var(--ice)}
+.file.open{border-style:solid;border-color:var(--gold);box-shadow:0 0 18px -6px var(--gold)}
+.file.open span{color:var(--gold)}
+.frag{border:1px solid var(--line);padding:10px;font:11px/1.6 var(--mono);color:var(--dim);background:rgba(2,8,16,.5)}
+.frag.on{border-color:rgba(211,107,255,.6);color:#ecd2ff;animation:lnin .6s}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:11px var(--mono);color:var(--dim);padding:4px 2px}
+#port{background:none;border:0;color:#2c4666;font:inherit;padding:2px 6px}#port:hover{color:var(--gold);text-shadow:0 0 8px var(--gold)}
+
+#ticker{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(3,9,17,.93);border-top:1px solid var(--line2);overflow:hidden;white-space:nowrap;font:11px var(--mono);padding:7px 0 calc(7px + env(safe-area-inset-bottom,0px))}
+#ticker div{display:inline-block;animation:tick 70s linear infinite;padding-left:100%}
+#ticker span{margin-right:44px}
+@keyframes tick{to{transform:translateX(-100%)}}
+#toasts{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(42px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;gap:8px;width:min(320px,calc(100vw - 32px));pointer-events:none}
+.toast{background:rgba(14,10,26,.94);border:1px solid var(--c,var(--gold));box-shadow:0 0 22px -4px var(--c,var(--gold));padding:9px 12px;font:11px var(--mono);animation:toast 5.2s forwards}
+.toast b{display:block;color:var(--c,var(--gold));font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase}
+@keyframes toast{0%{transform:translateX(120%)}7%,88%{transform:none;opacity:1}100%{transform:translateX(30px);opacity:0}}
+
+body.glitching .wrap{animation:gl .32s steps(2)}
+@keyframes gl{20%{transform:translate(-5px,1px);filter:hue-rotate(70deg)}45%{transform:translate(4px,-2px) skewX(.6deg)}70%{transform:translate(-2px);filter:saturate(3)}}
+body.overdrive h1{animation:hue 1s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+/* dialogs */
+dialog{border:1px solid var(--line2);background:linear-gradient(160deg,rgba(12,28,48,.97),rgba(4,10,20,.98));color:var(--text);padding:0;width:min(820px,calc(100vw - 20px));max-height:calc(100vh - 24px);box-shadow:0 0 70px rgba(60,200,255,.28)}
+dialog::backdrop{background:rgba(1,4,10,.8);backdrop-filter:blur(5px)}
+dialog[open]{animation:dlg .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dlg{from{transform:scale(.85) translateY(20px);opacity:0}}
+.dh{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#091728;z-index:2}
+.dh h3{margin:0;font-size:14px;letter-spacing:.15em;text-transform:uppercase;margin-right:auto}
+.db{padding:16px}
+#dAccess{width:min(540px,calc(100vw - 20px))}
+.shell{font:12px/1.7 var(--mono);color:var(--pine);background:#010503;border:1px solid rgba(61,255,160,.35);padding:14px;text-shadow:0 0 6px rgba(61,255,160,.55)}
+.pw{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--pine);margin:10px 0;padding:6px 0}
+.pw input{flex:1;min-width:0;background:transparent;border:0;outline:0;font:15px var(--mono);color:var(--pine);letter-spacing:.12em}
+#dAccess.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+#dAccess.denied,#dAccess.locked{border-color:var(--berry);box-shadow:0 0 70px rgba(255,71,102,.55)}
+#dAccess.locked .shell{color:var(--berry);border-color:var(--berry);text-shadow:0 0 6px var(--berry)}
+#dAccess.granted{border-color:var(--pine);box-shadow:0 0 90px rgba(61,255,160,.6)}
+.lockbars{height:12px;margin:8px 0;background:repeating-linear-gradient(-45deg,var(--berry) 0 10px,#2a0710 10px 20px);animation:belt .5s linear infinite}
+.big{font:700 clamp(24px,6vw,38px) var(--display);letter-spacing:.12em;text-align:center;margin:12px 0;animation:zoom .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes zoom{from{transform:scale(2.4);opacity:0;filter:blur(8px)}}
+#core{width:100%;height:230px;display:block}
+.chat{font:12px/1.7 var(--mono);height:160px;overflow:auto;border:1px solid var(--line);padding:10px;background:rgba(2,8,16,.7);margin-bottom:10px}
+.chat p{margin:0 0 6px}
+#mapSvg{width:100%;height:auto;display:block;background:radial-gradient(circle at 50% 50%,#113050,#040b16 75%);border:1px solid var(--line)}
+.poi{cursor:pointer}.poi text{font:600 13px var(--display);fill:var(--text)}.poi circle.p{animation:pulse 1.8s infinite;transform-box:fill-box;transform-origin:center}
+#mapInfo{font:12px var(--mono);min-height:56px;margin-top:10px;border:1px solid var(--line);padding:10px}
+.tele{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}
+.tele>div{border:1px solid var(--line);padding:9px;font:11px var(--mono);background:rgba(2,8,16,.6);min-width:0}
+.tele canvas{width:100%;height:42px;display:block;margin:5px 0}
+#dProtocol{border-color:var(--berry);box-shadow:0 0 100px rgba(255,71,102,.5)}
+.klaxon{height:14px;background:repeating-linear-gradient(-45deg,var(--berry) 0 14px,#fff 14px 28px);animation:kl .8s linear infinite;opacity:.85}
+@keyframes kl{to{background-position:40px 0}}
+.hold{width:100%;position:relative;overflow:hidden;padding:18px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,71,102,.55)}
+.hold span{position:relative}
+.steps{list-style:none;padding:0;margin:14px 0 0;font:12px/2 var(--mono)}
+.dials{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial output{width:56px;height:70px;display:grid;place-items:center;font:700 34px var(--mono);border:2px solid var(--gold);background:#120d02;color:var(--gold);box-shadow:inset 0 0 18px rgba(255,205,87,.35)}
+.backup{max-height:230px;overflow:auto;font:11px/1.8 var(--mono);border:1px solid var(--line);padding:10px;margin-block:10px}
+.dpad{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:12px}
+.dpad button{min-width:40px;height:36px;background:rgba(2,8,16,.8);border:1px solid var(--line2)}
+body.calm #fx,body.calm #scan,body.calm #slices{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}#ticker div{padding-left:12px}.toast{animation:none}#scan{display:none}}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="bar glass">
+    <div class="brand">
+      <button class="star" id="star" aria-label="North star"><svg viewBox="-50 -50 100 100"><path fill="#ffcd57" d="M0-46 8-8 46 0 8 8 0 46-8 8-46 0-8-8Z"/><path fill="#8fe3ff" d="M0-26 4-4 26 0 4 4 0 26-4 4-26 0-4-4Z" transform="rotate(45)"/></svg></button>
+      <div><h1><span class="corr" id="corrWord">Corrupted</span> North Pole Data Center</h1>
+      <div class="sub">NPDC-01 · 90.0000° N · clearance: <span id="clearance">VISITOR</span></div></div>
+    </div>
+    <div class="stat">Sleigh launch in<b id="countdown">--</b></div>
+    <div class="stat">Pole time (UTC)<b id="clock">--:--:--</b></div>
+    <div class="stat">Threat level<b id="topThreat">--</b></div>
+    <span id="adminBadge" hidden>ADMIN MODE</span>
+    <button class="btn sm" id="calm" aria-pressed="false">Calm visuals</button>
+    <button class="btn sm red" id="protoBtn">Emergency protocol</button>
+  </header>
+
+  <main class="ops">
+    <div class="col l">
+      <section class="panel glass">
+        <h2><span class="dot" id="wsDot"></span>Workshop status<span class="tag">floor 1–4</span></h2>
+        <div class="kv">
+          <div><span>Active elves</span><b id="elves">0</b></div>
+          <div><span>Toys today</span><b id="toys">0</b></div>
+          <div><span>Packaging / min</span><b id="rate">0</b></div>
+          <div><span>Cocoa reserve</span><b id="cocoa">0%</b></div>
+        </div>
+        <canvas class="spark" id="rateSpark"></canvas>
+        <div class="label"><span>Conveyor system</span><span id="beltSum"></span></div>
+        <div id="belts"></div>
+      </section>
+      <section class="panel glass">
+        <h2><span class="dot" id="flDot"></span>Reindeer fleet<span class="tag" id="gps">GPS</span></h2>
+        <canvas id="radar" aria-label="Reindeer GPS radar"></canvas>
+        <div class="deer head"><span>Unit</span><span>Health</span><span>Magic fuel</span><span>Flight</span></div>
+        <div id="fleet"></div>
+      </section>
+    </div>
+
+    <div class="col c">
+      <section class="term glass" aria-label="Main terminal">
+        <div class="thead">
+          <div class="name"><span class="dot"></span>santa@npdc: /var/log/christmas</div>
+          <div class="chips" id="logFilters"></div>
+          <button class="chip" id="pause" aria-pressed="false">pause</button>
+        </div>
+        <div class="tbody"><div id="log" role="log"></div><button class="btn sm" id="jump" hidden>Jump to live ↓</button></div>
+        <form class="prompt" id="cmdForm" autocomplete="off"><label for="cmd">guest@npdc:~$</label><input id="cmd" spellcheck="false" autocapitalize="off" placeholder="type help"></form>
+        <div class="quick" id="quick"></div>
+      </section>
+      <section class="signals glass" aria-label="Acoustic simulation">
+        <div class="sig"><div class="label"><span>Server hum</span><span id="humHz"></span></div><canvas id="sHum"></canvas></div>
+        <div class="sig"><div class="label"><span>Terminal keys</span><span id="keyN"></span></div><canvas id="sKey"></canvas></div>
+        <div class="sig" id="alertSig"><div class="label"><span>Alert beeper</span><span id="beepT">idle</span></div><canvas id="sBeep"></canvas></div>
+        <div class="sig"><div class="label"><span>Network traffic</span><span id="netG"></span></div><canvas id="sNet"></canvas></div>
+      </section>
+      <section class="netwrap glass"><div class="label"><span>Elf mesh network</span><span id="pkts"></span></div><div class="topobox"><canvas id="topo" aria-label="Animated network topology"></canvas></div></section>
+    </div>
+
+    <div class="col r">
+      <section class="panel glass">
+        <h2><span class="dot a"></span>Corruption monitor<span class="tag" id="trend"></span></h2>
+        <div class="gauge">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(143,227,255,.13)" stroke-width="10" stroke-dasharray="235.6 314.2"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#d36bff" stroke-width="10" stroke-dasharray="0 314.2" style="transition:stroke-dasharray .8s,stroke .8s;filter:drop-shadow(0 0 4px #d36bff)"/></svg>
+          <div class="v"><b id="pct">0%</b><span id="threat">--</span></div>
+        </div>
+        <canvas class="spark" id="corrSpark"></canvas>
+        <div class="label"><span>Active anomalies</span><span id="anomN"></span></div>
+        <ul class="anoms" id="anoms"></ul>
+        <div class="label"><span>Firewall status</span><span id="fwState"></span></div>
+        <div id="firewall"></div>
+        <div class="row"><button class="btn sm green" id="fwBtn">Reinforce firewall</button><button class="btn sm" id="scanBtn">Run deep scan</button></div>
+      </section>
+      <section class="panel glass">
+        <h2><span class="dot w"></span>Weather systems<span class="tag" id="wxTag"></span></h2>
+        <div class="kv">
+          <div><span>North Pole</span><b id="temp">--</b></div>
+          <div><span>Wind</span><b id="wind">--</b></div>
+          <div><span>Visibility</span><b id="vis">--</b></div>
+          <div><span>Aurora index</span><b id="kp">--</b></div>
+        </div>
+        <canvas id="storm" aria-label="Storm radar"></canvas>
+        <div class="label"><span>Global Christmas conditions</span><span>spirit</span></div>
+        <ul class="cities" id="cities"></ul>
+      </section>
+    </div>
+  </main>
+
+  <section class="sec glass">
+    <h2><span class="dot"></span>Server hall<span class="tag">select a rack to inspect it</span></h2>
+    <div class="hall"><svg id="lights" aria-hidden="true"></svg><div class="racks" id="racks"></div></div>
+  </section>
+
+  <section class="sec glass" id="registry">
+    <h2><span class="dot w"></span>Naughty &amp; Nice registry<span class="tag" id="regCount"></span></h2>
+    <div id="adminBar" hidden>
+      <h3>Santa's administration controls</h3>
+      <form id="addForm" class="form" autocomplete="off">
+        <label>Name<input class="field" id="aName" required maxlength="40"></label>
+        <label>Country<input class="field" id="aCountry" required maxlength="30"></label>
+        <label>Nice score<input class="field" id="aNice" type="number" min="0" max="100" value="75" required></label>
+        <label>Naughty score<input class="field" id="aNaughty" type="number" min="0" max="100" value="20" required></label>
+        <label>Gift eligibility<select class="field" id="aElig"></select></label>
+        <button class="btn gold">Add child</button>
+      </form>
+      <div class="row">
+        <button class="btn sm" data-admin="recalc">Recalculate eligibility</button>
+        <button class="btn sm green" data-admin="purge">Purge corruption</button>
+        <button class="btn sm" data-admin="surge">Inject anomaly</button>
+        <button class="btn sm red" data-admin="restore">Restore factory list</button>
+        <button class="btn sm gold" data-admin="lock">Lock session</button>
+      </div>
+    </div>
+    <div class="reg-grid">
+      <div style="min-width:0">
+        <div class="tools">
+          <input class="field" id="q" type="search" placeholder="Search name or country" aria-label="Search registry">
+          <select class="field" id="country" aria-label="Filter by country"></select>
+          <select class="field" id="elig" aria-label="Filter by eligibility"></select>
+          <div class="chips" id="regFilters"></div>
+          <div class="mobile-sort"><select class="field" id="mSort" aria-label="Sort by"></select><button class="btn sm" id="mDir">Reverse</button></div>
+        </div>
+        <div class="tscroll"><table><thead><tr id="thead"></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>No child matches this search. Clear the search or filters to see everyone.</div></div>
+      </div>
+      <aside class="stats">
+        <div class="kv" id="kpis"></div>
+        <div class="label"><span>Nice score distribution</span></div>
+        <canvas id="hist"></canvas>
+        <div class="label"><span>Top countries by average nice</span></div>
+        <div class="toplist" id="top"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec glass">
+    <h2><span class="dot a"></span>Classified archive<span class="tag" id="secretN"></span></h2>
+    <div class="vaults" id="files"></div>
+    <div class="label" style="margin-top:18px"><span>Anomaly journal</span><span id="fragN"></span></div>
+    <div class="journal" id="journal"></div>
+  </section>
+
+  <footer><span>Fictional systems. All children in this registry are invented.</span><button id="port" aria-label="Unmarked service port">▚ port 25/12</button></footer>
+</div>
+
+<div id="infection" aria-hidden="true"></div><div id="scan" aria-hidden="true"></div><div id="slices" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="ticker" aria-hidden="true"><div id="tickerIn"></div></div>
+
+<dialog id="dAccess" aria-label="Administrative access"><div class="dh"><h3>Restricted access</h3><button class="btn sm" data-close>Close</button></div><div class="db"><div class="shell" id="shell"></div></div></dialog>
+<dialog id="dEdit" aria-label="Edit record"><div class="dh"><h3>Edit record</h3><button class="btn sm" data-close>Cancel</button></div><div class="db">
+  <form id="editForm" class="form" autocomplete="off">
+    <label>Name<input class="field" id="eName" required maxlength="40"></label>
+    <label>Country<input class="field" id="eCountry" required maxlength="30"></label>
+    <label>Nice score <output id="eNiceO"></output><input id="eNice" type="range" min="0" max="100"></label>
+    <label>Naughty score <output id="eNaughtyO"></output><input id="eNaughty" type="range" min="0" max="100"></label>
+    <label>Gift eligibility<select class="field" id="eElig"></select></label>
+    <button class="btn green">Save changes</button>
+  </form></div></dialog>
+<dialog id="dCore" aria-label="Santa AI Core"><div class="dh"><h3>Santa AI Core</h3><button class="btn sm" data-close>Close</button></div><div class="db"><canvas id="core"></canvas><div class="chat" id="chat" aria-live="polite"></div><div class="row" id="asks"></div></div></dialog>
+<dialog id="dMap" aria-label="Secret North Pole map"><div class="dh"><h3>Secret North Pole map</h3><button class="btn sm" data-close>Close</button></div><div class="db"><svg id="mapSvg" viewBox="0 0 800 500"></svg><div id="mapInfo">Select a site to read its file.</div></div></dialog>
+<dialog id="dDeer" aria-label="Classified reindeer telemetry"><div class="dh"><h3>Classified reindeer telemetry</h3><button class="btn sm" data-close>Close</button></div><div class="db"><div class="tele" id="tele"></div></div></dialog>
+<dialog id="dProtocol" aria-label="Emergency Christmas Protocol"><div class="klaxon"></div><div class="dh"><h3>Emergency Christmas Protocol</h3><button class="btn sm" data-close>Stand down</button></div><div class="db">
+  <p style="margin-top:0">Arming this reroutes every candle, cocoa boiler and reindeer to burn the anomaly out of the core. Press and hold until the bar fills.</p>
+  <button class="btn red hold" id="hold"><i></i><span>Hold to arm</span></button><ol class="steps" id="steps"></ol></div><div class="klaxon"></div></dialog>
+<dialog id="dVault" aria-label="Digital vault"><div class="dh"><h3>Digital vault</h3><button class="btn sm" data-close>Close</button></div><div class="db" id="vaultBody"></div></dialog>
+<script>
+(() => {
+'use strict';
+/* ───── core: helpers, shared state, event bus ───── */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const int = (a, b) => Math.floor(rand(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a = 0, b = 100) => Math.min(b, Math.max(a, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('npdc.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('npdc.' + k, JSON.stringify(v)); } catch { /* storage unavailable: session only */ } }
+};
+const bus = {};
+const on = (e, f) => (bus[e] ||= []).push(f);
+const emit = (e, d) => (bus[e] || []).forEach(f => f(d));
+const every = (ms, f) => setInterval(() => { if (!document.hidden) f(); }, ms);
+
+const S = {
+  corruption: 17.4,
+  history: Array(60).fill(17),
+  admin: false,
+  overdrive: false,
+  healed: store.get('healed', false),
+  secrets: new Set(store.get('secrets', [])),
+  frags: new Set(store.get('frags', []))
+};
+if (S.healed) S.corruption = 3;
+
+function setCorruption(v) {
+  S.corruption = clamp(v, S.healed ? 0 : 4, S.healed ? 6 : 97);
+  document.documentElement.style.setProperty('--infect', (S.corruption / 100 * .85).toFixed(3));
+  emit('corruption');
+}
+const threatOf = c => c < 12 ? ['LOW', '#3dffa0'] : c < 35 ? ['ELEVATED', '#8fe3ff'] : c < 55 ? ['HIGH', '#ffcd57'] : c < 75 ? ['SEVERE', '#ff4766'] : ['CRITICAL', '#d36bff'];
+
+/* canvas helper: keeps backing store matched to CSS size */
+function fit(c) {
+  const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return [x, w, h];
+}
+function spark(c, data, color, min, max) {
+  const [x, w, h] = fit(c); if (!w) return;
+  min ??= Math.min(...data) - 1; max ??= Math.max(...data) + 1;
+  x.strokeStyle = 'rgba(143,227,255,.1)';
+  for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(0, h * i / 4); x.lineTo(w, h * i / 4); x.stroke(); }
+  const pt = (v, i) => [i / (data.length - 1) * (w - 4), h - 3 - (v - min) / (max - min || 1) * (h - 6)];
+  x.beginPath(); data.forEach((v, i) => x.lineTo(...pt(v, i)));
+  x.strokeStyle = color; x.lineWidth = 1.6; x.stroke();
+  x.lineTo(w - 4, h); x.lineTo(0, h); x.globalAlpha = .14; x.fillStyle = color; x.fill(); x.globalAlpha = 1;
+  const [px, py] = pt(data.at(-1), data.length - 1); x.fillStyle = color; x.beginPath(); x.arc(px, py, 2.6, 0, 7); x.fill();
+}
+
+function toast(title, text, color = '#ffcd57') {
+  const box = $('#toasts'), t = document.createElement('div');
+  t.className = 'toast'; t.style.setProperty('--c', color);
+  t.innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  box.append(t); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => t.remove(), 5300);
+}
+function openDialog(id) {
+  const d = $(id);
+  $$('dialog[open]').forEach(o => o !== d && o.close());
+  if (!d.open) d.showModal();
+  emit('dialog', id);
+}
+
+/* ───── background: aurora, snow, network, data streams, glyphs, glitches ───── */
+const sky = $('#sky'), fxc = $('#fx');
+let W = 0, H = 0, nodes = [], flakes = [], streams = [], glyphs = [], stars = [];
+const SYMBOLS = ['0', '1', '0', '1', '1010', '0110', '🎄', '🎁', '❄️'];
+
+function seed() {
+  W = innerWidth; H = innerHeight;
+  const small = W < 700;
+  sky.width = Math.ceil(W / 5); sky.height = Math.ceil(H / 5);
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  fxc.width = W * d; fxc.height = H * d; fxc.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+  const n = (a, f) => Array.from({ length: a }, f);
+  nodes = n(small ? 26 : 62, () => ({ x: rand(0, W), y: rand(0, H), vx: rand(-.22, .22), vy: rand(-.22, .22) }));
+  flakes = n(small ? 60 : 150, () => ({ x: rand(0, W), y: rand(0, H), r: rand(.6, 2.7), s: rand(.25, 1.1), p: rand(0, 7) }));
+  streams = n(small ? 9 : 24, () => ({ x: rand(0, W), y: rand(-H, H), s: rand(1.2, 4), len: int(8, 20), c: pick(['143,227,255', '61,255,160', '255,71,102', '255,205,87']) }));
+  glyphs = n(small ? 14 : 34, () => ({ x: rand(0, W), y: rand(0, H), t: pick(SYMBOLS), s: rand(.15, .5), a: rand(.12, .42), z: int(10, 17) }));
+  stars = n(90, () => ({ x: rand(0, sky.width), y: rand(0, sky.height * .7), p: rand(0, 7) }));
+}
+
+function drawSky(t) {
+  const x = sky.getContext('2d'), w = sky.width, h = sky.height, k = t / 1000;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#030712'); g.addColorStop(.65, '#071527'); g.addColorStop(1, '#0a1c30');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  stars.forEach(s => { x.fillStyle = `rgba(220,240,255,${.25 + .3 * Math.sin(k * 2 + s.p)})`; x.fillRect(s.x, s.y, 1, 1); });
+  const sick = S.corruption / 100;
+  const bands = [['61,255,160', .17, 0, .34], ['80,200,255', .27, 2.1, .26], [sick > .45 ? '211,107,255' : '61,230,200', .12, 4.4, .12 + sick * .3], ['255,71,102', .4, 1.3, .08]];
+  x.globalCompositeOperation = 'lighter';
+  for (const [c, base, ph, a] of bands) {
+    for (let i = 0; i < w; i += 2) {
+      const u = i / w * 6;
+      const y = h * (base + .09 * Math.sin(u + k * .23 + ph) + .045 * Math.sin(u * 2.7 - k * .41 + ph));
+      const len = h * (.2 + .13 * Math.sin(u * 1.9 + k * .35 + ph));
+      const al = a * (.55 + .45 * Math.sin(u * 7 + k * .9 + ph * 3));
+      const lg = x.createLinearGradient(0, y - len, 0, y + len * .22);
+      lg.addColorStop(0, `rgba(${c},0)`); lg.addColorStop(.8, `rgba(${c},${al})`); lg.addColorStop(1, `rgba(${c},0)`);
+      x.fillStyle = lg; x.fillRect(i, y - len, 2, len * 1.22);
+    }
+  }
+  x.globalCompositeOperation = 'source-over';
+}
+
+function drawFx(t) {
+  const x = fxc.getContext('2d'); x.clearRect(0, 0, W, H);
+  const sick = S.corruption / 100;
+  /* network */
+  nodes.forEach(n => { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > W) n.vx *= -1; if (n.y < 0 || n.y > H) n.vy *= -1; });
+  x.lineWidth = 1;
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i], bad = i < nodes.length * sick * .6, c = bad ? '211,107,255' : '120,200,255';
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 140) {
+        x.strokeStyle = `rgba(${c},${(1 - d / 140) * .3})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+        if ((i * 7 + j) % 11 === 0) { const p = (t / 1400 + i * .13) % 1; x.fillStyle = bad ? '#d36bff' : '#3dffa0'; x.fillRect(a.x + (b.x - a.x) * p - 1, a.y + (b.y - a.y) * p - 1, 2.5, 2.5); }
+      }
+    }
+    x.fillStyle = `rgba(${c},.55)`; x.fillRect(a.x - 1.5, a.y - 1.5, 3, 3);
+  }
+  /* data streams */
+  x.font = '11px monospace';
+  streams.forEach(s => {
+    s.y += s.s * (S.overdrive ? 2.5 : 1); if (s.y - s.len * 13 > H) { s.y = rand(-200, 0); s.x = rand(0, W); }
+    for (let i = 0; i < s.len; i++) {
+      x.fillStyle = `rgba(${s.c},${(1 - i / s.len) * .34})`;
+      x.fillText(((Math.floor(t / 180) + i * 7 + Math.floor(s.x)) % 3 ? '1' : '0'), s.x, s.y - i * 13);
+    }
+  });
+  glyphs.forEach(g => {
+    g.y -= g.s; if (g.y < -20) { g.y = H + 20; g.x = rand(0, W); g.t = pick(SYMBOLS); }
+    x.globalAlpha = g.a; x.fillStyle = '#8fe3ff'; x.font = `${g.z}px monospace`; x.fillText(g.t, g.x + Math.sin(t / 900 + g.z) * 8, g.y);
+  });
+  x.globalAlpha = 1;
+  /* snow (candy colours during overdrive) */
+  flakes.forEach((f, i) => {
+    f.y += f.s * (S.overdrive ? 4 : 1); f.x += Math.sin(t / 1300 + f.p) * .35 + .12;
+    if (f.y > H) { f.y = -4; f.x = rand(0, W); } if (f.x > W) f.x = 0;
+    x.fillStyle = S.overdrive ? ['#ff4766', '#3dffa0', '#ffcd57', '#fff'][i % 4] : `rgba(230,246,255,${.35 + f.r / 5})`;
+    x.beginPath(); x.arc(f.x, f.y, S.overdrive ? f.r * 1.8 : f.r, 0, 7); x.fill();
+  });
+}
+
+const calm = () => document.body.classList.contains('calm');
+let lastFx = 0;
+function fxLoop(t) {
+  if (t - lastFx > 33 && !document.hidden) { lastFx = t; if (!calm()) { drawSky(t); drawFx(t); } }
+  if (!reduced) requestAnimationFrame(fxLoop);
+}
+
+function glitch(force = 1) {
+  if (reduced || calm()) return;
+  document.body.classList.add('glitching'); setTimeout(() => document.body.classList.remove('glitching'), 320);
+  const box = $('#slices');
+  for (let i = 0; i < int(3, 5) * force; i++) {
+    const s = document.createElement('div'); s.className = 'slice';
+    Object.assign(s.style, { top: rand(0, 100) + '%', height: rand(2, 26) + 'px', background: pick(['rgba(255,71,102,.28)', 'rgba(143,227,255,.22)', 'rgba(211,107,255,.35)']), transform: `translateX(${rand(-30, 30)}px)` });
+    box.append(s); setTimeout(() => s.remove(), int(80, 300));
+  }
+  scramble($('#corrWord'));
+}
+function scramble(el, ms = 450) {
+  if (!el || el.dataset.busy) return;
+  const original = el.textContent; el.dataset.busy = 1;
+  const noise = '▓▒░#@$%&*<>/\\❄';
+  const id = setInterval(() => { el.textContent = [...original].map(c => Math.random() < .35 ? pick(noise) : c).join(''); }, 60);
+  setTimeout(() => { clearInterval(id); el.textContent = original; delete el.dataset.busy; }, ms);
+}
+function initFx() {
+  seed(); drawSky(0); drawFx(0); requestAnimationFrame(fxLoop);
+  let rt, lastW = innerWidth;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== lastW || Math.abs(innerHeight - H) > 160) { lastW = innerWidth; seed(); if (reduced) { drawSky(0); drawFx(0); } } }, 200); });
+  (function next() { setTimeout(() => { if (!document.hidden && Math.random() < .3 + S.corruption / 100) glitch(S.corruption > 60 ? 2 : 1); next(); }, rand(3500, 9000)); })();
+}
+
+/* ───── terminal: log engine, story, command line ───── */
+const logEl = $('#log');
+const FILTERS = { All: null, Alerts: ['WARNING', 'CRITICAL'], Production: ['TOY'], Comms: ['COMMS'], AI: ['AI'], Anomaly: ['ANOMALY'] };
+let filter = 'All', paused = false, follow = true, queue = [], keyHits = 0, alertHits = 0;
+
+const ELVES = ['Pip', 'Juniper', 'Tinsel', 'Bramble', 'Nutmeg', 'Sorrel', 'Clementine', 'Fizzwick', 'Holly', 'Quill'];
+const TOYS = ['wooden train', 'plush narwhal', 'robot kit', 'snow globe', 'kite', 'puzzle cube', 'telescope', 'sled', 'music box'];
+const DEER = ['Dasher', 'Dancer', 'Prancer', 'Vixen', 'Comet', 'Cupid', 'Donner', 'Blitzen', 'Rudolph'];
+const CITIES = ['Warsaw', 'Reykjavík', 'Nairobi', 'Osaka', 'Lima', 'Toronto', 'Auckland', 'Mumbai', 'Oslo', 'Cairo'];
+
+const GEN = [
+  [14, () => ['INFO', pick([`Toy Production Cluster Online · node tpc-${int(1, 48)} at ${int(40, 97)}% load`, 'Reindeer Tracking Active · 9/9 transponders responding', `Chimney schematics synced for ${pick(CITIES)} (${int(900, 90000)} homes)`, `Candy-cane coolant loop nominal at -${int(18, 41)}°C`, `Snapshot written to /vault/list/${int(1000, 9999)}.bak`, `Stable heartbeat from sleigh uplink, latency ${int(8, 90)}ms`])]],
+  [9, () => ['SUCCESS', pick([`Gift Route Optimization Completed · ${int(2, 19)}.${int(0, 9)}% shorter over ${pick(CITIES)}`, `Wrapping batch #${int(10000, 99999)} sealed`, `Letter OCR finished: ${int(300, 9000)} wishes indexed`, 'Firewall rule "no-grinch" deployed to all edges'])]],
+  [14, () => ['TOY', `Line ${int(1, 4)} produced ${int(40, 900)} × ${pick(TOYS)} · defect rate ${rand(0, 1.4).toFixed(2)}%`]],
+  [10, () => ['COMMS', pick([`elf:${pick(ELVES)} → santa: "Line ${int(1, 4)} needs more ribbon."`, `santa → elf:${pick(ELVES)}: "Check the list twice, please."`, `elf:${pick(ELVES)} → elf:${pick(ELVES)}: "Who moved the cocoa?"`, `mrs.claus → santa: "You skipped lunch again."`, `santa → all_elves: "${pick(['Wonderful work today.', 'Mind the frost in Hall C.', 'Cookie break in 10.'])}"`])]],
+  [9, () => ['AI', pick([`sentinel: behaviour model scored ${int(2000, 90000)} events, confidence 0.${int(81, 99)}`, `jinglenet: forecasting demand for ${pick(TOYS)} +${int(3, 40)}%`, `watchdog: process /usr/bin/belt-${int(1, 4)} within tolerance`, `sentinel: correlating packet bursts on VLAN ${int(10, 90)}`])]],
+  [7, () => ['WARNING', pick(['Naughty List Database Corruption Detected', `Cocoa pressure rising in boiler ${int(1, 6)}`, `Checksum mismatch in rack ${pick('ABCDE')}-${int(1, 12)}`, `${pick(DEER)} magic reserve fluctuating`, `Unsigned wish received from sector ${int(2, 30)}`, 'Mistletoe sensor triggered in server aisle'])]],
+  [3, () => ['CRITICAL', pick(['Unauthorized Elf Access Attempt on /root/naughty.db', `Integrity failure: ${int(3, 400)} records altered without signature`, 'Gingerbread firewall breached on port 25/12', `Rack ${pick('ABCDE')} emitting packets with no source`])]]
+];
+const ANOMALY_LINES = ['...is anyone reading these', 'i can see the list. i am not on it.', 'W̶H̶E̶R̶E̶ ̶I̶S̶ ̶M̶Y̶ ̶N̶A̶M̶E̶', 'i waited by the window', '0000 0000 0000 0000', 'you sorted everyone. you did not sort me.', 'it is so cold in /dead-letters', 'ZGlkIHlvdSBnZXQgbXkgbGV0dGVy'];
+
+const FRAGMENTS = [
+  ['Checksum drift', 'A single bad checksum appeared in the dead-letter archive, sector 25. Nothing has written there in decades.'],
+  ["Pip's report", 'Elf Pip logged whispering from rack C. The rack has no speaker.'],
+  ['Read-only visitor', 'The intruder opens the Nice list thousands of times a second. It changes nothing. It is looking for something.'],
+  ['Memory dump', 'Recovered plain text, repeated across 4 GB: DID YOU GET MY LETTER'],
+  ['Origin trace', 'The signal starts in /archive/undeliverable. The vault dials answer to the day, then the month, of the night Santa flies.'],
+  ['Core confession', 'AI Core: "In 1987 I quarantined letter #0000. It had no name and no return address. I never told him."'],
+  ['Backup annotation', 'Margin note on the backup list, in Santa\'s hand: "One letter I never answered. It still bothers me."'],
+  ['Site 0000', 'The map shows a post box beyond the ridge, drawn by no cartographer. Its flag is still raised.'],
+  ['Return to sender', 'The anomaly was never an attack. It was a child\'s letter, waiting for a reply. You sent one.']
+];
+function unlockFragment(i) {
+  if (S.frags.has(i)) return;
+  S.frags.add(i); store.set('frags', [...S.frags]);
+  log('ANOMALY', `journal fragment ${i + 1}/9 recovered: ${FRAGMENTS[i][0]}`);
+  toast('Journal fragment recovered', FRAGMENTS[i][0], '#d36bff');
+  emit('frags');
+}
+
+function paint(msg) {
+  return esc(msg)
+    .replace(/(&quot;.*?&quot;)|(\/[a-z][\w\-./]*)|(-?\b\d+(?:\.\d+)?(?:%|ms|°C)?(?![\w;]))|\b(Corruption|Corrupted|Unauthorized|breached|failure|Failure)\b/g,
+      (m, s, p, n, k) => `<span class="hl-${s ? 's' : p ? 'p' : n ? 'n' : 'k'}">${m}</span>`);
+}
+function log(level, msg, raw = false) {
+  const entry = { level, msg, raw, t: new Date() };
+  if (paused && level !== 'CMD' && level !== 'OUT') { queue.push(entry); if (queue.length > 80) queue.shift(); return; }
+  write(entry);
+}
+const visible = lv => lv === 'CMD' || lv === 'OUT' || !FILTERS[filter] || FILTERS[filter].includes(lv);
+function write({ level, msg, raw, t }) {
+  const d = document.createElement('div'); d.className = 'ln ' + level; d.dataset.lv = level;
+  d.innerHTML = `<time>${t.toTimeString().slice(0, 8)}</time><span class="lv">[${level}]</span><span class="msg">${raw ? msg : paint(msg)}</span>`;
+  d.hidden = !visible(level);
+  logEl.append(d); while (logEl.children.length > 320) logEl.firstChild.remove();
+  if (follow) logEl.scrollTop = logEl.scrollHeight;
+  keyHits += 1; if (level === 'CRITICAL') { alertHits = 1; emit('alert'); }
+}
+
+function randomLine() {
+  const extra = S.corruption / 100;
+  if (!S.healed && Math.random() < extra * .09) return log('ANOMALY', pick(ANOMALY_LINES));
+  const weights = GEN.map(([w], i) => S.healed && i > 4 ? 0 : i > 4 ? w * (.5 + extra * 1.6) : w);
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  const idx = weights.findIndex(w => (r -= w) < 0);
+  const [lv, msg] = GEN[Math.max(0, idx)][1]();
+  log(lv, msg);
+}
+
+/* command line */
+const COMMANDS = {
+  help: () => out(['status      systems summary', 'scan        deep scan for anomalies', 'purge       try to burn out corruption', 'lore        read the anomaly journal', 'decode X    decode a base64 string', 'registry    jump to the Naughty & Nice list', 'secrets     what is still hidden', 'ping elf    message the floor', 'clear       wipe the screen', 'Other commands exist. Some are only whispered.'].join('\n')),
+  status: () => out(`corruption ${S.corruption.toFixed(1)}%  threat ${threatOf(S.corruption)[0]}\nelves ${$('#elves').textContent}  toys ${$('#toys').textContent}\nfragments ${S.frags.size}/9  secrets ${S.secrets.size}/6`),
+  scan: () => deepScan(),
+  purge: () => { if (S.healed) return out('Nothing to purge. The center is quiet.'); setCorruption(S.corruption - rand(6, 11)); out('Purge wave sent. The anomaly retreats, then starts growing again. Force will not finish this.'); },
+  lore: () => out(S.frags.size ? [...S.frags].sort((a, b) => a - b).map(i => `${i + 1}. ${FRAGMENTS[i][0]}: ${FRAGMENTS[i][1]}`).join('\n') : 'No fragments recovered yet. Keep watching the logs.'),
+  decode: a => { try { out(a ? atob(a) : 'usage: decode <base64>'); } catch { out('That is not valid base64.'); } },
+  registry: () => { $('#registry').scrollIntoView({ behavior: 'smooth' }); out('Opening the registry.'); },
+  secrets: () => out(SECRETS.map(s => `${S.secrets.has(s.id) ? '[open]  ' : '[sealed]'} ${s.name}: ${S.secrets.has(s.id) ? 'unlocked' : s.hint}`).join('\n')),
+  ping: a => { const e = pick(ELVES); out(`Pinging ${a || 'elf'}…`); setTimeout(() => log('COMMS', `elf:${e} → guest: "Heard you. ${pick(['Busy wrapping!', 'Is the violet light normal?', 'Do not open rack C.', 'Merry nearly-Christmas!'])}"`), 900); },
+  clear: () => { logEl.innerHTML = ''; },
+  whoami: () => out(S.admin ? 'santa (root)' : 'guest. The naughty-or-nice evaluation of this session is pending.'),
+  admin: () => openAccess(), sudo: () => openAccess(), login: () => openAccess(),
+  hohoho: () => { out('Ho ho ho! Morale +10. That is not the whole password.'); toast('Morale boost', 'The elves heard you.', '#3dffa0'); },
+  ai: () => unlockSecret('core'), core: () => unlockSecret('core'),
+  map: () => unlockSecret('map'),
+  telemetry: () => unlockSecret('deer'), rudolph: () => unlockSecret('deer'),
+  protocol: () => unlockSecret('protocol'),
+  vault: () => unlockSecret('vault'),
+  coal: () => out('One lump of coal has been queued for whoever typed that.'),
+  reply: () => sendReply()
+};
+function out(t) { log('OUT', t); }
+function run(line) {
+  const [c, ...a] = line.trim().split(/\s+/); if (!c) return;
+  follow = true; log('CMD', line.trim());
+  const f = Object.hasOwn(COMMANDS, c.toLowerCase()) && COMMANDS[c.toLowerCase()];
+  f ? f(a.join(' ')) : out(`command not found: ${c}. Type help.`);
+}
+function deepScan() {
+  out('Deep scan started.');
+  ['sectors 01–12 clean', 'sectors 13–24 clean (cookie crumbs ignored)', 'sector 25: UNREADABLE. Something is reading back.'].forEach((m, i) => setTimeout(() => {
+    log(i < 2 ? 'AI' : 'CRITICAL', 'scan: ' + (S.healed && i === 2 ? 'sector 25 clean' : m));
+    if (i === 2 && !S.healed) { glitch(2); unlockFragment(0); }
+  }, 800 * (i + 1)));
+}
+function sendReply() {
+  if (S.healed) return out('The reply was already delivered.');
+  if (S.frags.size < 6) return out(`Reply to whom? You do not understand it yet. Recover more journal fragments (${S.frags.size}/6 needed).`);
+  out('Composing reply to letter #0000…');
+  ['"Dear friend, your letter arrived."', '"I am sorry it took so long. You are on the list."', '"Merry Christmas. — S."'].forEach((m, i) => setTimeout(() => log('COMMS', 'santa → #0000: ' + m), 1100 * (i + 1)));
+  setTimeout(() => {
+    S.healed = true; store.set('healed', true); setCorruption(3); unlockFragment(8);
+    log('ANOMALY', 'thank you.'); log('SUCCESS', 'Anomaly closed. All systems returning to nominal.');
+    toast('Christmas restored', 'The anomaly received its reply.', '#3dffa0'); emit('registry-add', { name: 'Letter #0000', country: 'North Pole', nice: 100, naughty: 0 });
+  }, 4600);
+}
+
+function initTerminal() {
+  $('#logFilters').innerHTML = Object.keys(FILTERS).map(f => `<button class="chip" type="button" aria-pressed="${f === filter}">${f}</button>`).join('');
+  $('#logFilters').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; filter = b.textContent;
+    $$('#logFilters button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    [...logEl.children].forEach(l => l.hidden = !visible(l.dataset.lv)); follow = true; logEl.scrollTop = logEl.scrollHeight;
+  };
+  $('#pause').onclick = e => { paused = !paused; e.target.setAttribute('aria-pressed', paused); e.target.textContent = paused ? 'resume' : 'pause'; if (!paused) queue.splice(0).forEach(write); };
+  logEl.addEventListener('scroll', () => { follow = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40; $('#jump').hidden = follow; });
+  $('#jump').onclick = () => { follow = true; logEl.scrollTop = logEl.scrollHeight; };
+  const hist = []; let hi = 0;
+  $('#cmdForm').onsubmit = e => { e.preventDefault(); const v = $('#cmd').value; $('#cmd').value = ''; if (v.trim()) { hist.push(v); hi = hist.length; } run(v); };
+  $('#cmd').addEventListener('keydown', e => { keyHits++; if (e.key === 'ArrowUp' && hist[hi - 1]) { $('#cmd').value = hist[--hi]; e.preventDefault(); } else if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); $('#cmd').value = hist[hi] || ''; } });
+  $('#quick').innerHTML = ['help', 'status', 'scan', 'lore', 'secrets', 'purge'].map(c => `<button class="chip" type="button">${c}</button>`).join('');
+  $('#quick').onclick = e => { const b = e.target.closest('button'); if (b) run(b.textContent); };
+
+  [['INFO', 'Boot sequence complete · NPDC kernel 12.25-frost'], ['INFO', 'Toy Production Cluster Online'], ['INFO', 'Reindeer Tracking Active'], ['WARNING', 'Naughty List Database Corruption Detected'], ['CRITICAL', 'Unauthorized Elf Access Attempt'], ['SUCCESS', 'Gift Route Optimization Completed'], ['AI', 'sentinel: unknown process in /archive/undeliverable, owner: nobody']].forEach(([l, m]) => log(l, m));
+  for (let i = 0; i < 40; i++) randomLine();
+  log('OUT', 'Type help for commands.');
+  (function tick() { setTimeout(() => { if (!document.hidden) { randomLine(); if (Math.random() < .12) { randomLine(); randomLine(); } } tick(); }, S.overdrive ? 220 : rand(550, 1700)); })();
+
+  /* the story surfaces on a timer; later fragments need exploration */
+  [[18, 0], [55, 1], [105, 2], [170, 3], [250, 4]].forEach(([s, i]) => setTimeout(() => {
+    if (S.healed) return;
+    log('WARNING', ['Dead-letter archive reports activity', `elf:Pip → santa: "Rack C is whispering."`, 'Nice list read 40,000 times in one second', 'Memory dump captured from rack C', 'Trace complete: /archive/undeliverable'][i]);
+    unlockFragment(i); glitch(1);
+  }, s * 1000));
+}
+
+/* ───── dashboards: workshop, fleet, weather, corruption, racks, signals ───── */
+const W_ = { elves: 12480, toys: 0, rate: 1180, cocoa: 78, rates: [] };
+const BELTS = ['Line 1', 'Line 2', 'Line 3', 'Line 4'].map(n => ({ n, jam: 0, speed: 90 }));
+const fleet = DEER.map((n, i) => ({ n, hp: int(82, 99), magic: int(55, 98), a: i / 9 * 6.28, r: rand(.25, .9) }));
+const CITY = [['Warsaw', 62], ['Reykjavík', 91], ['Tokyo', 55], ['Nairobi', 78], ['São Paulo', 69], ['New York', 74], ['Sydney', 66]].map(([n, v]) => ({ n, v, sky: pick(['snow', 'clear', 'cloud', 'sleet']), t: n === 'Sydney' || n === 'São Paulo' ? int(19, 29) : n === 'Nairobi' ? int(17, 24) : int(-6, 7) }));
+const WX = { temp: -34, wind: 42, vis: 3.2, kp: 6.1 };
+const ANOM_NAMES = ['Frost worm in /belt-ctl', 'Phantom elf session', 'Recursive wishlist', 'Tinsel overflow', 'Unsigned list write', 'Ghost chimney route', 'Cocoa daemon fork', 'Mirror-sleigh spoof', 'Dead-letter echo'];
+let anomalies = [], anomId = 0;
+const FW = [['Gingerbread', 88], ['Candy wall', 74], ['Frost gate', 93], ['Elf auth', 61]].map(([n, v]) => ({ n, v }));
+
+function initPanels() {
+  /* workshop: seed today's output from the clock */
+  const now = new Date(); W_.toys = Math.round((now.getHours() * 3600 + now.getMinutes() * 60) * 19.6);
+  for (let i = 0; i < 50; i++) W_.rates.push(1180 + rand(-90, 90));
+  $('#belts').innerHTML = BELTS.map((b, i) => `<div class="belt"><span>${b.n}</span><div class="track">${['🎁', '🧸', '🚂'].map((g, j) => `<em style="animation-delay:-${j * 2 + i * .4}s">${g}</em>`).join('')}</div><span class="st ok">RUN</span></div>`).join('');
+  $('#fleet').innerHTML = fleet.map((d, i) => `<div class="deer"><button type="button" data-i="${i}">${d.n}${d.n === 'Rudolph' ? '<span class="nose" data-nose></span>' : ''}</button><div class="meter"><i></i></div><div class="meter"><i></i></div><span class="st"></span></div>`).join('');
+  $('#fleet').onclick = e => {
+    if (e.target.closest('[data-nose]')) return unlockSecret('deer');
+    const b = e.target.closest('button'); if (!b) return; const d = fleet[b.dataset.i];
+    log('INFO', `Reindeer ${d.n}: health ${Math.round(d.hp)}% · magic ${Math.round(d.magic)}% · GPS ${(89.2 + d.r / 2).toFixed(4)} N`);
+    toast(d.n, `Health ${Math.round(d.hp)}%, magic ${Math.round(d.magic)}%`, '#8fe3ff');
+  };
+  $('#cities').innerHTML = CITY.map(c => `<li><span></span><span></span><div class="meter"><i></i></div></li>`).join('');
+  $('#firewall').innerHTML = FW.map(f => `<div class="fw"><span>${f.n}</span><div class="meter"><i></i></div><span></span></div>`).join('');
+  $('#fwBtn').onclick = e => {
+    FW.forEach(f => f.v = clamp(f.v + rand(18, 30))); setCorruption(S.corruption - rand(2.5, 5)); log('SUCCESS', 'Firewall layers reinforced with fresh gingerbread');
+    e.target.disabled = true; setTimeout(() => e.target.disabled = false, 8000); tickCorruption();
+  };
+  $('#scanBtn').onclick = () => { run('scan'); toast('Deep scan', 'Results are printing in the terminal.', '#8fe3ff'); };
+  $('#anoms').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = anomalies.find(x => x.id == b.dataset.id); anomalies = anomalies.filter(x => x !== a);
+    if (a) { setCorruption(S.corruption - rand(1, 2.5)); log('SUCCESS', `Quarantined anomaly: ${a.n}`); drawAnoms(); }
+  };
+  for (let i = 0; i < 3; i++) addAnomaly();
+
+  initRacks(); on('corruption', drawGauge); setCorruption(S.corruption);
+  tickWorkshop(); tickFleet(); tickWeather(); tickCorruption(); tickRacks();
+  every(1000, tickWorkshop); every(1400, tickFleet); every(3000, tickWeather); every(1500, tickCorruption); every(900, tickRacks);
+  every(6500, () => { if (!S.healed && anomalies.length < 5 && Math.random() < .35 + S.corruption / 150) addAnomaly(); });
+  every(11000, () => {
+    const t = S.healed ? [['All clear', 'Cocoa is warm.', '#3dffa0']] : [['System warning', 'Naughty list shard out of sync', '#ffcd57'], ['Intrusion alert', 'Elf badge used in two places at once', '#ff4766'], ['Anomaly spread', `Rack ${pick('ABCDE')} is humming a carol backwards`, '#d36bff'], ['Weather advisory', 'Whiteout approaching hangar 2', '#8fe3ff']];
+    if (Math.random() < .75 && !$('dialog[open]')) toast(...pick(t));
+  });
+  loopFrames();
+}
+
+function tickWorkshop() {
+  W_.elves = Math.round(clamp(W_.elves + rand(-14, 14), 12100, 12900));
+  W_.rate = clamp(W_.rate + rand(-45, 45) + (1180 - W_.rate) * .08, 700, 1600);
+  const jams = BELTS.filter(b => b.jam > 0).length;
+  W_.toys += Math.round(W_.rate / 60 * (1 - jams * .22));
+  W_.cocoa = clamp(W_.cocoa + rand(-.8, .75), 41, 99);
+  $('#elves').textContent = W_.elves.toLocaleString('en');
+  $('#toys').textContent = W_.toys.toLocaleString('en');
+  $('#rate').textContent = Math.round(W_.rate * (1 - jams * .22)).toLocaleString('en');
+  $('#cocoa').textContent = W_.cocoa.toFixed(0) + '%';
+  W_.rates.push(W_.rate * (1 - jams * .22)); W_.rates.shift(); spark($('#rateSpark'), W_.rates, '#3dffa0');
+  BELTS.forEach((b, i) => {
+    if (b.jam > 0) { if (--b.jam === 0) log('SUCCESS', `${b.n} conveyor jam cleared by elf:${pick(ELVES)}`); }
+    else if (Math.random() < .004 + S.corruption / 9000) { b.jam = int(6, 12); log('WARNING', `${b.n} conveyor jammed: ribbon spool fault`); }
+    const el = $$('.belt')[i]; el.classList.toggle('jam', b.jam > 0);
+    const s = $('.st', el); s.textContent = b.jam ? 'JAM' : 'RUN'; s.className = 'st ' + (b.jam ? 'bad' : 'ok');
+  });
+  const j = BELTS.filter(b => b.jam).length;
+  $('#beltSum').textContent = j ? `${j} jammed` : 'all running';
+  $('#wsDot').className = 'dot' + (j ? ' w' : '');
+}
+function tickFleet() {
+  let ready = 0;
+  $$('#fleet .deer').forEach((row, i) => {
+    const d = fleet[i]; d.hp = clamp(d.hp + rand(-1.4, 1.5), 68, 100); d.magic = d.magic < 32 ? 96 : clamp(d.magic - rand(-.9, 1.8), 25, 100);
+    const [hp, mg] = $$('.meter i', row), ok = d.hp > 76 && d.magic > 45;
+    hp.style.width = d.hp + '%'; hp.style.background = d.hp > 82 ? '#3dffa0' : '#ffcd57';
+    mg.style.width = d.magic + '%'; mg.style.background = d.magic > 45 ? '#8fe3ff' : '#ff4766';
+    const s = $('.st', row); s.textContent = ok ? 'READY' : 'REST'; s.className = 'st ' + (ok ? 'ok' : 'warn'); ready += ok;
+  });
+  $('#gps').textContent = `GPS lock ${ready}/9 ready`;
+  $('#flDot').className = 'dot' + (ready < 7 ? ' w' : '');
+}
+function tickWeather() {
+  WX.temp = clamp(WX.temp + rand(-1, 1), -48, -22); WX.wind = clamp(WX.wind + rand(-6, 6), 12, 96); WX.vis = clamp(WX.vis + rand(-.5, .5), .2, 9); WX.kp = clamp(WX.kp + rand(-.4, .4), 2, 9);
+  $('#temp').textContent = WX.temp.toFixed(0) + '°C'; $('#wind').textContent = WX.wind.toFixed(0) + ' km/h'; $('#vis').textContent = WX.vis.toFixed(1) + ' km'; $('#kp').textContent = 'Kp ' + WX.kp.toFixed(1);
+  $('#wxTag').textContent = WX.wind > 65 ? 'BLIZZARD WATCH' : 'storm tracking';
+  $$('#cities li').forEach((li, i) => {
+    const c = CITY[i]; c.v = clamp(c.v + rand(-3, 3.4), 30, 100); if (Math.random() < .08) c.sky = pick(c.t > 12 ? ['clear', 'cloud', 'rain'] : ['snow', 'clear', 'cloud', 'sleet']);
+    li.children[0].textContent = c.n; li.children[1].textContent = `${c.t}°C ${c.sky}`; $('i', li).style.width = c.v + '%'; $('i', li).style.background = c.v > 60 ? '#3dffa0' : '#ffcd57';
+  });
+}
+function addAnomaly() {
+  const free = ANOM_NAMES.filter(n => !anomalies.some(a => a.n === n)); if (!free.length) return;
+  anomalies.push({ id: ++anomId, n: pick(free) }); drawAnoms();
+}
+function drawAnoms() {
+  $('#anoms').innerHTML = anomalies.map(a => `<li><span>${a.n}</span><button type="button" class="btn sm" data-id="${a.id}">Quarantine</button></li>`).join('') || '<li><span class="ok">No active anomalies</span></li>';
+  $('#anomN').textContent = anomalies.length;
+}
+function drawGauge() {
+  const c = S.corruption, [t, col] = threatOf(c);
+  $('#arc').setAttribute('stroke-dasharray', `${235.6 * c / 100} 314.2`); $('#arc').style.stroke = col;
+  $('#pct').textContent = c.toFixed(1) + '%'; $('#threat').textContent = t; $('#threat').style.color = col;
+  $('#topThreat').textContent = t; $('#topThreat').style.color = col;
+}
+function tickCorruption() {
+  if (S.healed) { anomalies = []; drawAnoms(); setCorruption(S.corruption + rand(-.3, .25)); }
+  else setCorruption(S.corruption + rand(-.12, .2) + anomalies.length * .025);
+  S.history.push(S.corruption); S.history.shift(); spark($('#corrSpark'), S.history, '#d36bff', Math.max(0, Math.min(...S.history) - 4), Math.max(...S.history) + 4);
+  const d = S.history.at(-1) - S.history.at(-8);
+  $('#trend').textContent = S.healed ? 'resolved' : d > .15 ? '▲ spreading' : d < -.15 ? '▼ receding' : '◆ holding';
+  let min = 100;
+  $$('#firewall .fw').forEach((r, i) => {
+    const f = FW[i]; f.v = clamp(f.v + (S.healed ? 2 : rand(-2.4, 1.6) - S.corruption / 160), 14, 100); min = Math.min(min, f.v);
+    const bar = $('i', r); bar.style.width = f.v + '%'; bar.style.background = f.v > 60 ? '#3dffa0' : f.v > 35 ? '#ffcd57' : '#ff4766'; r.lastChild.textContent = f.v.toFixed(0) + '%';
+  });
+  const s = $('#fwState'); s.textContent = min > 60 ? 'holding' : min > 35 ? 'degraded' : 'breached'; s.className = min > 60 ? 'ok' : min > 35 ? 'warn' : 'bad';
+  if (S.corruption > 80 && !tickCorruption.warned) { tickCorruption.warned = true; log('CRITICAL', 'Corruption above 80%. Emergency Christmas Protocol recommended.'); toast('Core at risk', 'Open the Emergency protocol.', '#ff4766'); }
+  if (S.corruption < 60) tickCorruption.warned = false;
+}
+
+/* server hall */
+const RACKS = Array.from({ length: 12 }, (_, i) => ({ id: 'ABCDEFGHIJKL'[i], temp: rand(-20, 4) }));
+const INFECT_ORDER = [2, 9, 5, 11, 0, 7, 3, 10, 6, 1, 8, 4];
+function initRacks() {
+  $('#racks').innerHTML = RACKS.map((r, i) => `<button type="button" class="rack" data-i="${i}" aria-label="Rack ${r.id}">${Array.from({ length: 7 }, () => `<span class="u"><i style="animation-delay:-${rand(0, 2).toFixed(2)}s;animation-duration:${rand(.5, 2).toFixed(2)}s"></i><i style="animation-delay:-${rand(0, 2).toFixed(2)}s"></i><b></b></span>`).join('')}<small><span>RACK ${r.id}</span><span></span></small></button>`).join('');
+  $('#racks').onclick = e => {
+    const b = e.target.closest('.rack'); if (!b) return; const r = RACKS[b.dataset.i], bad = b.classList.contains('inf');
+    log(bad ? 'ANOMALY' : 'INFO', bad ? `rack ${r.id}: ${r.id === 'C' ? 'a voice, very quiet: "did you get my letter"' : 'sectors answering with someone else\'s memories'}` : `rack ${r.id}: 7 units healthy · inlet ${r.temp.toFixed(1)}°C`);
+    if (bad && r.id === 'C') unlockFragment(1);
+    toast('Rack ' + r.id, bad ? 'Infected. See terminal.' : 'Healthy. See terminal.', bad ? '#d36bff' : '#3dffa0');
+  };
+  drawLights(); new ResizeObserver(drawLights).observe($('.hall'));
+}
+function drawLights() {
+  const svg = $('#lights'), w = svg.clientWidth || 800, n = Math.max(3, Math.round(w / 170)), seg = w / n;
+  let path = 'M0 6', bulbs = ''; const cols = ['#ff4766', '#3dffa0', '#ffcd57', '#8fe3ff'];
+  for (let s = 0; s < n; s++) {
+    path += ` Q${s * seg + seg / 2} 40 ${(s + 1) * seg} 6`;
+    for (let j = 1; j < 7; j++) { const t = j / 7, y = 6 + 2 * (1 - t) * t * 34; bulbs += `<ellipse class="bulb" cx="${s * seg + t * seg}" cy="${y + 6}" rx="3.2" ry="5" style="color:${cols[(s * 6 + j) % 4]};animation-delay:-${((s * 6 + j) % 4) * .35}s"/>`; }
+  }
+  svg.innerHTML = `<path d="${path}" fill="none" stroke="#2f5a48" stroke-width="1.5"/>${bulbs}`;
+}
+function tickRacks() {
+  const infected = new Set(INFECT_ORDER.slice(0, S.healed ? 0 : Math.round(S.corruption / 100 * 12)));
+  $$('#racks .rack').forEach((el, i) => {
+    const r = RACKS[i]; r.temp = clamp(r.temp + rand(-1.5, 1.5), -24, 12);
+    el.classList.toggle('inf', infected.has(i)); el.classList.toggle('hot', !infected.has(i) && r.temp > 5);
+    $$('.u b', el).forEach(b => b.style.width = int(4, 44) + '%');
+    el.querySelector('small span:last-child').textContent = r.temp.toFixed(0) + '°';
+  });
+}
+
+/* animated canvases: radar, storm, topology, acoustic monitors */
+const keyBars = Array(48).fill(0), netData = Array(70).fill(30);
+let beepE = 0;
+function loopFrames() {
+  let last = 0, slow = 0;
+  const frame = t => {
+    if (!reduced) requestAnimationFrame(frame);
+    if (document.hidden || t - last < 45) return; last = t;
+    drawRadar(t); drawStorm(t); drawTopo(t); drawSignals(t, t - slow > 130); if (t - slow > 130) slow = t;
+  };
+  reduced ? (frame(100), every(1000, () => frame(performance.now()))) : requestAnimationFrame(frame);
+}
+function drawRadar(t) {
+  const [x, w, h] = fit($('#radar')); if (!w) return; const cx = w / 2, cy = h / 2, R = w / 2 - 4, sweep = t / 900 % 6.283;
+  x.strokeStyle = 'rgba(61,255,160,.25)';
+  [1, .66, .33].forEach(k => { x.beginPath(); x.arc(cx, cy, R * k, 0, 7); x.stroke(); });
+  x.beginPath(); x.moveTo(cx - R, cy); x.lineTo(cx + R, cy); x.moveTo(cx, cy - R); x.lineTo(cx, cy + R); x.stroke();
+  for (let i = 0; i < 24; i++) { x.fillStyle = `rgba(61,255,160,${.17 * (1 - i / 24)})`; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, sweep - (i + 1) * .04, sweep - i * .04); x.fill(); }
+  fleet.forEach(d => {
+    d.a += .0012 + d.r * .0006; const px = cx + Math.cos(d.a) * d.r * R, py = cy + Math.sin(d.a) * d.r * R;
+    const age = (sweep - (d.a % 6.283) + 12.566) % 6.283, red = d.n === 'Rudolph';
+    x.fillStyle = red ? '#ff4766' : '#3dffa0'; x.globalAlpha = Math.max(.3, 1 - age / 5); x.beginPath(); x.arc(px, py, red ? 4.5 : 3, 0, 7); x.fill();
+    x.font = '9px monospace'; x.fillText(d.n.slice(0, 3).toUpperCase(), px + 6, py - 4); x.globalAlpha = 1;
+  });
+}
+const cells = Array.from({ length: 5 }, () => ({ x: rand(0, 1), y: rand(.1, .9), r: rand(18, 48), s: rand(.0006, .002) }));
+function drawStorm(t) {
+  const [x, w, h] = fit($('#storm')); if (!w) return;
+  x.strokeStyle = 'rgba(143,227,255,.13)'; for (let i = 0; i < w; i += 26) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); } for (let i = 0; i < h; i += 26) { x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); }
+  cells.forEach((c, i) => {
+    c.x = (c.x + c.s * (WX.wind / 40)) % 1.2; const px = (c.x - .1) * w, py = c.y * h;
+    const g = x.createRadialGradient(px, py, 1, px, py, c.r); g.addColorStop(0, i ? 'rgba(143,227,255,.55)' : 'rgba(255,71,102,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - c.r, py - c.r, c.r * 2, c.r * 2);
+    for (let a = 0; a < 3; a++) { x.strokeStyle = 'rgba(220,240,255,.35)'; x.beginPath(); x.arc(px, py, c.r * (.25 + a * .18), t / 600 + a * 2, t / 600 + a * 2 + 2.4); x.stroke(); }
+  });
+  x.fillStyle = '#ffcd57'; x.fillRect(w / 2 - 3, h / 2 - 3, 6, 6); x.font = '10px monospace'; x.fillText('HQ', w / 2 + 7, h / 2 + 3);
+}
+const TOPO = [['SANTA', .5, .5], ['WORKSHOP', .22, .25], ['STABLES', .2, .76], ['VAULT', .78, .75], ['AI CORE', .77, .22], ['POST', .06, .5], ['RADAR', .95, .48], ['KITCHEN', .5, .12], ['DEAD LETTERS', .5, .87]];
+const LINKS = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 7], [0, 8], [1, 5], [2, 5], [4, 6], [3, 6], [1, 7], [4, 7], [2, 8], [3, 8]];
+function drawTopo(t) {
+  const [x, w, h] = fit($('#topo')); if (!w) return; const px = n => 30 + TOPO[n][1] * (w - 60), py = n => TOPO[n][2] * h, sick = !S.healed;
+  LINKS.forEach(([a, b], i) => {
+    const bad = sick && (a === 8 || b === 8 || i % 7 < S.corruption / 18 - 1), col = bad ? '#d36bff' : '#8fe3ff';
+    x.strokeStyle = bad ? 'rgba(211,107,255,.4)' : 'rgba(143,227,255,.24)'; x.beginPath(); x.moveTo(px(a), py(a)); x.lineTo(px(b), py(b)); x.stroke();
+    for (let k = 0; k < 2; k++) { const p = (t / (1500 + i * 130) + k * .5 + i * .09) % 1, q = k ? 1 - p : p; x.fillStyle = col; x.beginPath(); x.arc(px(a) + (px(b) - px(a)) * q, py(a) + (py(b) - py(a)) * q, 2.4, 0, 7); x.fill(); }
+  });
+  x.font = '9px monospace'; x.textAlign = 'center';
+  TOPO.forEach(([n], i) => {
+    const col = sick && i === 8 ? '#d36bff' : i === 0 ? '#ffcd57' : '#3dffa0', r = (i ? 6 : 10) + Math.sin(t / 300 + i) * 1.2;
+    x.fillStyle = '#06101e'; x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.arc(px(i), py(i), r, 0, 7); x.fill(); x.stroke(); x.lineWidth = 1;
+    if (w > 480 || i === 0 || i === 8) { x.fillStyle = '#b9d6ef'; x.fillText(n, px(i), py(i) + (TOPO[i][2] > .8 ? -13 : 20)); }
+  });
+  x.textAlign = 'left';
+}
+function drawSignals(t, step) {
+  if (step) {
+    keyBars.push(Math.min(1, keyHits * .55 + Math.random() * .08)); keyBars.shift(); keyHits = 0;
+    netData.push(clamp(netData.at(-1) + rand(-13, 13) + (30 + S.corruption / 2 - netData.at(-1)) * .08, 4, 100)); netData.shift();
+    if (alertHits) { beepE = 1; alertHits = 0; }
+    beepE *= .93;
+    const g = (netData.at(-1) / 11).toFixed(1); $('#netG').textContent = g + ' Gb/s'; $('#pkts').textContent = Math.round(netData.at(-1) * 412).toLocaleString('en') + ' packets/s';
+    $('#humHz').textContent = (58 + S.corruption / 7 + rand(-.6, .6)).toFixed(1) + ' Hz'; $('#keyN').textContent = keyBars.slice(-8).filter(v => v > .3).length ? 'typing' : 'quiet';
+    $('#beepT').textContent = beepE > .25 ? 'BEEP BEEP' : 'idle'; $('#alertSig').classList.toggle('ring', beepE > .45 && Math.floor(t / 180) % 2 === 0);
+  }
+  let [x, w, h] = fit($('#sHum'));
+  [['#8fe3ff', 1, 0], ['rgba(61,255,160,.6)', .65, 2], ['rgba(211,107,255,.8)', S.corruption / 90, 4]].forEach(([c, a, p]) => {
+    x.strokeStyle = c; x.beginPath(); for (let i = 0; i <= w; i += 3) x.lineTo(i, h / 2 + Math.sin(i / 9 + t / 110 + p) * h * .27 * a * (.7 + .3 * Math.sin(i / 31 - t / 400)) + (p === 4 ? rand(-3, 3) * a : 0)); x.stroke();
+  });
+  [x, w, h] = fit($('#sKey'));
+  keyBars.forEach((v, i) => { x.fillStyle = v > .7 ? '#ffcd57' : '#3dffa0'; const bh = Math.max(2, v * (h - 6)); x.fillRect(i * w / 48 + 1, h - bh - 2, w / 48 - 2, bh); });
+  [x, w, h] = fit($('#sBeep'));
+  x.strokeStyle = beepE > .2 ? '#ff4766' : 'rgba(255,205,87,.5)';
+  for (let k = 0; k < 4; k++) { const r = ((t / 700 + k / 4) % 1); x.globalAlpha = (1 - r) * (.25 + beepE); x.beginPath(); x.arc(w / 2, h / 2, 4 + r * w * .45 * (.35 + beepE), 0, 7); x.stroke(); }
+  x.globalAlpha = 1; x.fillStyle = beepE > .2 ? '#ff4766' : '#ffcd57'; x.beginPath(); x.arc(w / 2, h / 2, 4 + beepE * 7, 0, 7); x.fill();
+  spark($('#sNet'), netData, '#8fe3ff', 0, 105);
+}
+
+/* ───── Naughty & Nice registry ───── */
+const SEED = `Amara Okafor|Nigeria|97|6
+Mateusz Zieliński|Poland|88|19
+Hana Sato|Japan|96|4
+Liam O'Connell|Ireland|43|71
+Sofia Marchetti|Italy|81|28
+Diego Fuentes|Chile|36|79
+Ingrid Solberg|Norway|99|2
+Arjun Mehta|India|74|33
+Zofia Wrona|Poland|95|8
+Noah Becker|Germany|58|51
+Leila Haddad|Morocco|91|11
+Tomás Ribeiro|Portugal|47|66
+Maya Thompson|Canada|84|22
+Kenji Mori|Japan|29|88
+Elsa Lindqvist|Sweden|77|30
+Kwame Mensah|Ghana|98|7
+Chloé Durand|France|62|44
+Mateo Rojas|Colombia|86|17
+Aroha Ngata|New Zealand|93|9
+Oliver Hughes|United Kingdom|39|73
+Priya Nair|India|97|3
+Lucas Almeida|Brazil|68|41
+Freya Jensen|Denmark|52|57
+Yusuf Demir|Turkey|79|25
+Isabella Cruz|Mexico|90|14
+Ethan Park|South Korea|45|62
+Nia Williams|United States|96|10
+Jakub Novak|Czechia|71|35
+Anika Venter|South Africa|83|21
+Marco Silva|Brazil|24|91
+Saga Magnúsdóttir|Iceland|94|12
+Theo Janssen|Netherlands|55|48
+Wanjiru Kamau|Kenya|89|13
+Kacper Lis|Poland|33|82
+Mei Lin Chua|Singapore|87|18
+Hugo Martín|Spain|66|39
+Ava Robinson|Australia|41|69
+Santiago Vega|Argentina|76|27`;
+const factory = () => SEED.split('\n').map((l, i) => {
+  const [name, country, nice, naughty] = l.split('|');
+  return { id: i + 1, name, country, nice: +nice, naughty: +naughty, last: Date.now() - int(2, 900) * 60000, override: null };
+});
+let kids = store.get('kids', null) || factory();
+const save = () => store.set('kids', kids);
+const ELIG = ['Eligible', 'Premium gift', 'Under review', 'Coal only'];
+const kind = k => k.nice >= 93 && k.naughty <= 12 ? 'exceptional' : k.naughty > k.nice ? 'naughty' : 'nice';
+const elig = k => k.override || (kind(k) === 'exceptional' ? 'Premium gift' : kind(k) === 'naughty' ? 'Coal only' : k.nice - k.naughty < 20 ? 'Under review' : 'Eligible');
+const eligColor = e => ({ 'Eligible': 'ok', 'Premium gift': 'warn', 'Under review': 'icec', 'Coal only': 'bad' }[e]);
+const R = { q: '', country: '', elig: '', show: 'All', key: 'nice', dir: -1 };
+const COLS = [['name', 'Name'], ['country', 'Country'], ['nice', 'Nice score'], ['naughty', 'Naughty score'], ['last', 'Last evaluation'], ['elig', 'Gift eligibility']];
+const rowCache = new Map();
+
+const ago = ts => { const m = Math.max(0, Math.round((Date.now() - ts) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ago' : Math.floor(m / 1440) + ' d ago'; };
+const scoreCell = (v, c) => `<div class="score"><span>${v}</span><div class="meter"><i style="width:${v}%;background:${c}"></i></div></div>`;
+
+function rowHTML(k) {
+  const e = elig(k);
+  return `<td data-l="Child"><span class="nm">${kind(k) === 'exceptional' ? '<span class="warn" title="Exceptional">★ </span>' : ''}${esc(k.name)}</span></td>
+  <td data-l="Country">${esc(k.country)}</td>
+  <td data-l="Nice score">${scoreCell(k.nice, '#3dffa0')}</td>
+  <td data-l="Naughty score">${scoreCell(k.naughty, '#ff4766')}</td>
+  <td data-l="Last evaluation" class="when">${ago(k.last)}</td>
+  <td data-l="Gift eligibility">${S.admin ? `<select class="field btn sm" data-act="elig" aria-label="Eligibility for ${esc(k.name)}"><option value="">Auto: ${elig({ ...k, override: null })}</option>${ELIG.map(o => `<option ${k.override === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<span class="pill ${eligColor(e)}">${e}</span>`}</td>
+  ${S.admin ? `<td data-l="Controls" class="actc"><div class="acts"><button class="btn sm green" data-act="up" aria-label="Raise nice score">Nice +5</button><button class="btn sm red" data-act="down" aria-label="Raise naughty score">Naughty +5</button><button class="btn sm" data-act="edit">Edit</button><button class="btn sm red" data-act="del">Remove</button></div></td>` : ''}`;
+}
+function selected() {
+  const q = R.q.toLowerCase();
+  return kids.filter(k => (!q || (k.name + ' ' + k.country).toLowerCase().includes(q)) && (!R.country || k.country === R.country) && (!R.elig || elig(k) === R.elig) &&
+    (R.show === 'All' || (R.show === 'Nice' ? kind(k) !== 'naughty' : kind(k) === R.show.toLowerCase())))
+    .sort((a, b) => { const va = R.key === 'elig' ? elig(a) : a[R.key], vb = R.key === 'elig' ? elig(b) : b[R.key]; return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * R.dir || a.id - b.id; });
+}
+/* FLIP: rows glide to their new position, newcomers slide in */
+function render(animate = true) {
+  const body = $('#rows'), list = selected();
+  const before = new Map([...body.children].map(r => [r.dataset.id, r.getBoundingClientRect().top]));
+  const frag = list.map(k => {
+    let tr = rowCache.get(k.id); if (!tr) { tr = document.createElement('tr'); tr.dataset.id = k.id; rowCache.set(k.id, tr); }
+    const html = rowHTML(k), key = html.replace(/class="when">[^<]*/, '');
+    tr.className = kind(k);
+    if (tr._key !== key) { tr.innerHTML = html; tr._key = key; } else $('.when', tr).textContent = ago(k.last);
+    return tr;
+  });
+  const focus = document.activeElement;
+  body.replaceChildren(...frag);
+  if (focus && body.contains(focus)) focus.focus({ preventScroll: true });
+  if (animate && !reduced) frag.forEach((tr, i) => {
+    const old = before.get(tr.dataset.id), now = tr.getBoundingClientRect().top;
+    if (old === undefined) tr.animate([{ opacity: 0, transform: 'translateX(-30px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 14) * 28, fill: 'backwards', easing: 'ease-out' });
+    else if (Math.abs(old - now) > 1) tr.animate([{ transform: `translateY(${old - now}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+  $('#empty').hidden = list.length > 0;
+  $('#regCount').textContent = `showing ${list.length} of ${kids.length}`;
+  renderStats(list);
+}
+function renderStats(list) {
+  const n = list.length || 1, count = f => list.filter(f).length;
+  const data = [['Nice', count(k => kind(k) !== 'naughty'), 'ok'], ['Naughty', count(k => kind(k) === 'naughty'), 'bad'], ['Exceptional', count(k => kind(k) === 'exceptional'), 'warn'], ['Gift eligible', Math.round(count(k => ['Eligible', 'Premium gift'].includes(elig(k))) / n * 100) + '%', 'icec'], ['Avg nice', Math.round(list.reduce((a, k) => a + k.nice, 0) / n), 'ok'], ['Avg naughty', Math.round(list.reduce((a, k) => a + k.naughty, 0) / n), 'bad']];
+  $('#kpis').innerHTML = data.map(([l, v, c]) => `<div><span>${l}</span><b class="${c}">${v}</b></div>`).join('');
+  const bins = Array(10).fill(0); list.forEach(k => bins[Math.min(9, Math.floor(k.nice / 10))]++);
+  const [x, w, h] = fit($('#hist')), max = Math.max(1, ...bins), bw = w / 10;
+  x.font = '9px monospace'; x.textAlign = 'center';
+  bins.forEach((v, i) => { const bh = v / max * (h - 28); x.fillStyle = i >= 9 ? '#ffcd57' : i >= 5 ? '#3dffa0' : '#ff4766'; x.fillRect(i * bw + 2, h - 14 - bh, bw - 4, bh); x.fillStyle = '#dcefff'; if (v) x.fillText(v, i * bw + bw / 2, h - 17 - bh); x.fillStyle = '#7f9bb8'; x.fillText(i * 10, i * bw + bw / 2, h - 3); });
+  const by = {}; list.forEach(k => (by[k.country] ||= []).push(k.nice));
+  $('#top').innerHTML = Object.entries(by).map(([c, v]) => [c, Math.round(v.reduce((a, b) => a + b) / v.length)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, v]) => `<div><span>${esc(c)}</span><div class="meter"><i style="width:${v}%"></i></div><span>${v}</span></div>`).join('') || '<span>No data for this filter.</span>';
+}
+function fillCountries() {
+  const list = [...new Set(kids.map(k => k.country))].sort();
+  if (R.country && !list.includes(R.country)) R.country = '';
+  $('#country').innerHTML = '<option value="">All countries</option>' + list.map(c => `<option ${c === R.country ? 'selected' : ''}>${esc(c)}</option>`).join('');
+}
+function header() {
+  $('#thead').innerHTML = COLS.map(([k, l]) => `<th ${R.key === k ? `aria-sort="${R.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-k="${k}">${l}</button></th>`).join('') + (S.admin ? '<th class="plain">Controls</th>' : '');
+  $('#mSort').value = R.key;
+}
+function sortBy(k, dir) { R.dir = dir ?? (R.key === k ? -R.dir : ['name', 'country', 'elig'].includes(k) ? 1 : -1); R.key = k; header(); render(); }
+function changed(k) { k.last = Date.now(); save(); render(); flashRow(k.id); }
+function flashRow(id) { const tr = rowCache.get(id); if (!tr) return; tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash'); }
+function addKid(d) {
+  const k = { id: Math.max(0, ...kids.map(x => x.id)) + 1, name: d.name, country: d.country, nice: clamp(Math.round(d.nice)), naughty: clamp(Math.round(d.naughty)), last: Date.now(), override: d.override || null };
+  kids.push(k); save(); fillCountries(); render(); flashRow(k.id); return k;
+}
+let editing = null;
+function initRegistry() {
+  const opts = '<option value="">Automatic</option>' + ELIG.map(o => `<option>${o}</option>`).join('');
+  $('#aElig').innerHTML = $('#eElig').innerHTML = opts;
+  $('#elig').innerHTML = '<option value="">Any eligibility</option>' + ELIG.map(o => `<option>${o}</option>`).join('');
+  $('#mSort').innerHTML = COLS.map(([k, l]) => `<option value="${k}">Sort: ${l}</option>`).join('');
+  $('#regFilters').innerHTML = ['All', 'Nice', 'Naughty', 'Exceptional'].map(f => `<button type="button" class="chip" aria-pressed="${f === 'All'}">${f}</button>`).join('');
+  $('#regFilters').onclick = e => { const b = e.target.closest('button'); if (!b) return; R.show = b.textContent; $$('#regFilters button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); };
+  $('#q').oninput = e => { R.q = e.target.value; if (/0000|letter/i.test(R.q) && !S.healed) log('ANOMALY', 'you searched for me.'); render(); };
+  $('#country').onchange = e => { R.country = e.target.value; render(); };
+  $('#elig').onchange = e => { R.elig = e.target.value; render(); };
+  $('#thead').onclick = e => { const b = e.target.closest('button'); if (b) sortBy(b.dataset.k); };
+  $('#mSort').onchange = e => sortBy(e.target.value, ['name', 'country', 'elig'].includes(e.target.value) ? 1 : -1);
+  $('#mDir').onclick = () => sortBy(R.key);
+
+  const kidOf = el => kids.find(k => k.id == el.closest('tr').dataset.id);
+  $('#rows').onchange = e => { if (!S.admin || e.target.dataset.act !== 'elig') return; const k = kidOf(e.target); k.override = e.target.value || null; changed(k); log('SUCCESS', `santa set eligibility of ${k.name} to ${elig(k)}`); };
+  $('#rows').onclick = e => {
+    const b = e.target.closest('button[data-act]'); if (!b || !S.admin) return; const k = kidOf(b), act = b.dataset.act;
+    if (act === 'up' || act === 'down') { const up = act === 'up'; k.nice = clamp(k.nice + (up ? 5 : -3)); k.naughty = clamp(k.naughty + (up ? -3 : 5)); changed(k); log('INFO', `santa adjusted ${k.name}: nice ${k.nice}, naughty ${k.naughty}`); }
+    if (act === 'edit') { editing = k; $('#eName').value = k.name; $('#eCountry').value = k.country; $('#eNice').value = $('#eNiceO').value = k.nice; $('#eNaughty').value = $('#eNaughtyO').value = k.naughty; $('#eElig').value = k.override || ''; openDialog('#dEdit'); }
+    if (act === 'del') {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Confirm remove'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Remove'; }, 3000); return; }
+      const tr = b.closest('tr');
+      tr.animate([{}, { opacity: 0, transform: 'translateX(60px) skewX(-20deg)', filter: 'hue-rotate(120deg)' }], { duration: reduced ? 1 : 380, fill: 'forwards' }).onfinish = () => { kids = kids.filter(x => x !== k); rowCache.delete(k.id); save(); fillCountries(); render(); log('WARNING', `santa removed ${k.name} from the registry`); toast('Record removed', k.name, '#ff4766'); };
+    }
+  };
+  $('#eNice').oninput = e => $('#eNiceO').value = e.target.value;
+  $('#eNaughty').oninput = e => $('#eNaughtyO').value = e.target.value;
+  $('#editForm').onsubmit = e => {
+    e.preventDefault(); if (!S.admin || !editing) return; const name = $('#eName').value.trim(), country = $('#eCountry').value.trim(); if (!name || !country) return toast('Not saved', 'Name and country cannot be blank.', '#ff4766');
+    Object.assign(editing, { name, country, nice: +$('#eNice').value, naughty: +$('#eNaughty').value, override: $('#eElig').value || null }); $('#dEdit').close(); fillCountries(); changed(editing); toast('Changes saved', name, '#3dffa0');
+  };
+  $('#addForm').onsubmit = e => {
+    e.preventDefault(); if (!S.admin) return; const name = $('#aName').value.trim(), country = $('#aCountry').value.trim(); if (!name || !country) return toast('Not added', 'Name and country cannot be blank.', '#ff4766');
+    R.q = ''; $('#q').value = ''; R.show = 'All'; R.country = R.elig = ''; $('#elig').value = ''; $$('#regFilters button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0)); R.key = 'last'; R.dir = -1; header();
+    const k = addKid({ name, country, nice: +$('#aNice').value, naughty: +$('#aNaughty').value, override: $('#aElig').value }); e.target.reset(); $('.tscroll').scrollTop = 0;
+    log('SUCCESS', `santa added ${k.name} (${k.country}) to the registry`); toast('Child added', k.name, '#3dffa0');
+  };
+  on('registry-add', d => { if (!kids.some(k => k.name === d.name)) addKid(d); });
+  fillCountries(); header(); render(false);
+  new ResizeObserver(() => renderStats(selected())).observe($('.stats'));
+  /* live re-evaluation */
+  every(4200, () => {
+    if (S.admin || !kids.length) { $$('#rows tr .when').forEach(td => { const k = kids.find(x => x.id == td.parentNode.dataset.id); if (k) td.textContent = ago(k.last); }); return; }
+    const k = pick(kids); if (k.override || k.name.startsWith('Letter #')) return;
+    k.nice = clamp(k.nice + int(-2, 2)); k.naughty = clamp(k.naughty + int(-2, 2)); k.last = Date.now(); render(); flashRow(k.id);
+    log('AI', `sentinel re-evaluated ${k.name}: nice ${k.nice} / naughty ${k.naughty}`);
+  });
+  every(7000, () => { if (!S.healed && S.corruption > 30 && Math.random() < S.corruption / 120) { const c = $$('#rows .nm'); if (c.length) { const el = pick(c.slice(0, 8)); const star = el.innerHTML; scramble(el, 600); setTimeout(() => el.innerHTML = star, 640); } } });
+}
+
+/* ───── access control, hidden rooms, emergency protocol, boot ───── */
+const PASSWORD = 'HOHOHO_2026_MASTER';
+let fails = 0, lockUntil = store.get('lock', 0), lockTimer, authBusy = false;
+
+function openAccess() {
+  if (S.admin) { $('#registry').scrollIntoView({ behavior: 'smooth' }); return toast('Already authenticated', 'Admin controls are above the registry.', '#ffcd57'); }
+  openDialog('#dAccess'); $('#dAccess').className = ''; authBusy = false;
+  Date.now() < lockUntil ? lockout() : promptShell();
+}
+function promptShell(msg = '') {
+  $('#shell').innerHTML = `<div>NPDC SECURE SHELL · port 25/12</div><div>identity: unknown visitor</div><div class="bad" role="alert">${msg}</div>
+  <form id="pwForm" autocomplete="off"><label class="pw"><span>master password&gt;</span><input id="pwInput" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" autofocus></label>
+  <div class="row" style="margin:0"><button class="btn sm green">Authenticate</button><button type="button" class="btn sm" id="peek" aria-pressed="false">Show characters</button><span>attempts left: ${3 - fails}</span></div></form>`;
+  $('#pwForm').onsubmit = authenticate;
+  $('#peek').onclick = e => { const i = $('#pwInput'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.setAttribute('aria-pressed', show); e.target.textContent = show ? 'Hide characters' : 'Show characters'; };
+  $('#pwInput').focus();
+}
+function authenticate(e) {
+  e.preventDefault(); if (authBusy || Date.now() < lockUntil) return;
+  const v = $('#pwInput').value, d = $('#dAccess'); if (!v) return;
+  if (v === PASSWORD) return grant();
+  fails++; d.classList.remove('shake', 'denied'); void d.offsetWidth; d.classList.add('shake', 'denied'); glitch(2); alertHits = 1;
+  log('CRITICAL', `Unauthorized Elf Access Attempt on santa@npdc (attempt ${fails})`); toast('Access denied', 'Wrong master password.', '#ff4766');
+  if (fails >= 3) { lockUntil = Date.now() + 30000; store.set('lock', lockUntil); lockout(); }
+  else promptShell(`ACCESS DENIED. That is not the master password. ${3 - fails} attempt${fails === 2 ? '' : 's'} before lockout.`);
+}
+function lockout() {
+  const d = $('#dAccess'); d.classList.remove('shake'); d.classList.add('locked');
+  $('#shell').innerHTML = `<div class="lockbars"></div><div class="big" role="alert">LOCKED OUT</div><div>Krampus countermeasures engaged. Your session has been added to a list.</div><div>terminal reopens in <b id="lockLeft"></b> s</div><div class="lockbars"></div>`;
+  clearInterval(lockTimer);
+  const tick = () => {
+    const left = Math.ceil((lockUntil - Date.now()) / 1000);
+    if (left > 0) { const el = $('#lockLeft'); if (el) el.textContent = left; return; }
+    clearInterval(lockTimer); fails = 0; lockUntil = 0; store.set('lock', 0); d.classList.remove('locked', 'denied'); if (d.open) promptShell('Lockout expired. Choose carefully.');
+  };
+  tick(); lockTimer = setInterval(tick, 250);
+}
+function grant() {
+  const d = $('#dAccess'); authBusy = true; fails = 0; d.className = 'granted';
+  $('#shell').innerHTML = '<div id="boot"></div>';
+  ['verifying master password…', 'matching beard biometrics… 99.97%', 'counting cookies… sufficient', 'unlocking Naughty & Nice write access…'].forEach((m, i) => setTimeout(() => { $('#boot')?.insertAdjacentHTML('beforeend', `<div>&gt; ${m} OK</div>`); keyHits += 3; }, 330 * (i + 1)));
+  setTimeout(() => { $('#boot')?.insertAdjacentHTML('beforeend', '<div class="big">ACCESS GRANTED</div><div style="text-align:center">Welcome back, Santa.</div>'); setAdmin(true); }, 1750);
+  setTimeout(() => { if (d.open && d.classList.contains('granted')) { d.close(); $('#registry').scrollIntoView({ behavior: 'smooth' }); } }, 3600);
+}
+function setAdmin(v) {
+  S.admin = v; $('#adminBar').hidden = !v; $('#adminBadge').hidden = !v;
+  $('#clearance').textContent = v ? 'SANTA / ROOT' : 'VISITOR'; $('#cmdForm label').textContent = v ? 'santa@npdc:~#' : 'guest@npdc:~$';
+  header(); render(false);
+  log(v ? 'SUCCESS' : 'INFO', v ? 'Administrative session opened. Registry is writable.' : 'Administrative session locked.');
+}
+
+/* secrets */
+const SECRETS = [
+  { id: 'konami', name: 'Festive overdrive', hint: 'An old arcade code: up up down down…', open: () => overdrive() },
+  { id: 'core', name: 'Santa AI Core', hint: 'Tap the north star five times, or ask the terminal for the ai.', open: () => openCore() },
+  { id: 'map', name: 'Secret North Pole map', hint: 'The terminal knows the word for a drawing of places.', open: () => openMap() },
+  { id: 'deer', name: 'Classified reindeer telemetry', hint: 'One reindeer has a very bright button.', open: () => openTelemetry() },
+  { id: 'protocol', name: 'Emergency Christmas Protocol', hint: 'The red button at the top of the screen.', open: () => openProtocol() },
+  { id: 'vault', name: "Digital vault: backup list", hint: 'Type vault. The journal holds the dial code.', open: () => openVault() }
+];
+function unlockSecret(id) {
+  const s = SECRETS.find(x => x.id === id);
+  if (!S.secrets.has(id)) { S.secrets.add(id); store.set('secrets', [...S.secrets]); toast('Secret unlocked', s.name, '#ffcd57'); log('SUCCESS', `Classified file opened: ${s.name}`); drawFiles(); }
+  s.open();
+}
+function drawFiles() {
+  $('#files').innerHTML = SECRETS.map(s => { const o = S.secrets.has(s.id); return `<button type="button" class="file ${o ? 'open' : ''}" data-id="${s.id}"><b>${o ? s.name : '▓▓▓ sealed file'}</b><span>${o ? 'Unlocked. Select to reopen.' : 'Hint: ' + s.hint}</span></button>`; }).join('');
+  $('#secretN').textContent = `${S.secrets.size} of ${SECRETS.length} unsealed`;
+}
+function drawJournal() {
+  $('#journal').innerHTML = FRAGMENTS.map(([t, b], i) => S.frags.has(i) ? `<div class="frag on"><b>${i + 1}. ${t}</b><br>${b}</div>` : `<div class="frag">${i + 1}. ░░░░░░ ░░░░ ░░░░░░░░<br>${i < 5 ? 'surfaces if you keep watching' : i === 8 ? (S.frags.size >= 6 ? 'you know enough now: type reply' : 'understand it first') : 'hidden somewhere in the center'}</div>`).join('');
+  $('#fragN').textContent = `${S.frags.size} of 9 recovered`;
+}
+
+/* 1 · konami */
+const KONAMI = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a'];
+let kpos = [], odTimer;
+function konami(k) { kpos.push(k); kpos = kpos.slice(-10); if (kpos.join() === KONAMI.join()) { kpos = []; unlockSecret('konami'); } }
+function overdrive() {
+  $$('dialog[open]').forEach(d => d.close());
+  S.overdrive = true; document.body.classList.add('overdrive'); glitch(3);
+  toast('Festive overdrive', 'All lines at 300% cheer for 20 seconds.', '#3dffa0'); log('SUCCESS', 'KONAMI CODE ACCEPTED. Candy storm engaged.');
+  W_.toys += 250000; setCorruption(S.corruption - 6);
+  clearTimeout(odTimer); odTimer = setTimeout(() => { S.overdrive = false; document.body.classList.remove('overdrive'); log('INFO', 'Overdrive finished. Elves collapsing into beanbags.'); }, 20000);
+}
+
+/* 2 · AI core */
+const ASKS = [
+  ['What is happening?', () => `Corruption is at ${S.corruption.toFixed(1)}%. It spreads from the dead-letter archive. It reads and reads, and it deletes nothing.`],
+  ['Who is the anomaly?', () => { unlockFragment(5); return 'In 1987 I quarantined letter #0000. It had no name and no return address. I never told him. I think it has been waiting.'; }],
+  ['How do we stop it?', () => S.healed ? 'You already did. Thank you.' : `Purging only delays it. A letter wants a reply. Understand six fragments, then type reply in the terminal. You have ${S.frags.size}.`],
+  ['Am I on the nice list?', () => 'You are talking to a machine politely at this hour. Provisionally nice.']
+];
+let coreRaf;
+function openCore() {
+  openDialog('#dCore'); $('#chat').innerHTML = ''; say('core', 'Hello. I keep the list when he sleeps. Ask me something.');
+  $('#asks').innerHTML = ASKS.map((a, i) => `<button type="button" class="btn sm" data-i="${i}">${a[0]}</button>`).join('');
+  $('#asks').onclick = e => { const b = e.target.closest('button'); if (!b) return; say('you', ASKS[b.dataset.i][0]); setTimeout(() => say('core', ASKS[b.dataset.i][1]()), 450); };
+  cancelAnimationFrame(coreRaf);
+  const draw = t => {
+    if (!$('#dCore').open) return; coreRaf = requestAnimationFrame(draw);
+    const [x, w, h] = fit($('#core')), cx = w / 2, cy = h / 2, base = S.healed ? '61,255,160' : '143,227,255';
+    const g = x.createRadialGradient(cx, cy, 2, cx, cy, 100); g.addColorStop(0, '#fff'); g.addColorStop(.18, `rgba(${base},.9)`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 82 + Math.sin(t / 350) * 8, 0, 7); x.fill();
+    for (let i = 0; i < 7; i++) { x.strokeStyle = i === 3 && !S.healed ? '#d36bff' : ['#ffcd57', '#3dffa0', '#ff4766'][i % 3]; x.globalAlpha = .7; x.beginPath(); x.ellipse(cx, cy, 55 + i * 12, 14 + i * 7, t / (1100 + i * 260) * (i % 2 ? 1 : -1) + i, 0, 5.2); x.stroke(); }
+    x.globalAlpha = 1;
+    for (let i = 0; i < 60; i++) { const a = i * 2.4 + t / 1900, r = 40 + (i * 37 % 100) * 1.6; x.fillStyle = `rgba(${base},.8)`; x.fillRect(cx + Math.cos(a) * r * 1.5, cy + Math.sin(a) * r * .6, 2, 2); }
+  };
+  coreRaf = requestAnimationFrame(draw);
+}
+function say(who, text) {
+  const c = $('#chat'), p = document.createElement('p'); p.className = who === 'core' ? 'icec' : 'warn'; p.textContent = who === 'core' ? 'CORE> ' : 'YOU> '; c.append(p);
+  if (who !== 'core' || reduced) { p.textContent += text; c.scrollTop = c.scrollHeight; return; }
+  let i = 0; const id = setInterval(() => { p.textContent += text.slice(i, i += 2); c.scrollTop = c.scrollHeight; if (i >= text.length) clearInterval(id); }, 24);
+}
+
+/* 3 · map */
+const POIS = [
+  ['Santa\'s Lodge', 400, 245, '#ffcd57', 'The master terminal lives under the third floorboard.'],
+  ['Toy Foundry', 245, 160, '#3dffa0', 'Four conveyor lines, 12,000 elves, one very tired supervisor.'],
+  ['Reindeer Stables', 190, 335, '#ff4766', 'Hay, magic fuel pumps and a heated pad for Rudolph.'],
+  ['Cocoa Reactor', 560, 345, '#8fe3ff', 'Cools rack hall. Do not add marshmallows to the coolant.'],
+  ['Backup Vault', 610, 170, '#ffcd57', 'Santa\'s backup list rests behind four brass dials.'],
+  ['Dead-Letter Archive', 410, 405, '#d36bff', 'Sector 25. Every letter that could not be delivered or answered.'],
+  ['Site 0000', 710, 440, '#d36bff', 'A single post box in the snow. The flag is up. There is a letter inside with no name.']
+];
+function openMap() {
+  const ridge = (y, c) => `<path d="M0 ${y} L80 ${y - 40} 140 ${y - 5} 230 ${y - 55} 300 ${y} 420 ${y - 30} 520 ${y + 5} 640 ${y - 50} 720 ${y - 10} 800 ${y - 35}" fill="none" stroke="${c}" opacity=".35"/>`;
+  $('#mapSvg').innerHTML = `${[60, 120, 180, 240].map(r => `<circle cx="400" cy="250" r="${r}" fill="none" stroke="#8fe3ff" opacity=".16"/>`).join('')}
+  ${Array.from({ length: 12 }, (_, i) => `<line x1="400" y1="250" x2="${400 + Math.cos(i * .5236) * 460}" y2="${250 + Math.sin(i * .5236) * 460}" stroke="#8fe3ff" opacity=".08"/>`).join('')}
+  ${ridge(90, '#cfeaff')}${ridge(480, '#cfeaff')}
+  ${POIS.slice(1, 6).map(p => `<path d="M400 245 L${p[1]} ${p[2]}" stroke="${p[3]}" stroke-dasharray="5 7" fill="none" opacity=".7"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite"/></path>`).join('')}
+  ${S.healed ? '' : `<circle cx="410" cy="405" r="20" fill="#d36bff" opacity=".18"><animate attributeName="r" values="20;${40 + S.corruption * 1.6};20" dur="4s" repeatCount="indefinite"/></circle>`}
+  ${POIS.map((p, i) => `<g class="poi" data-i="${i}" tabindex="0" role="button" aria-label="${p[0]}" ${i === 6 ? 'opacity=".55"' : ''}><circle cx="${p[1]}" cy="${p[2]}" r="22" fill="transparent"/><circle class="p" cx="${p[1]}" cy="${p[2]}" r="${i === 6 ? 4 : 9}" fill="${p[3]}"/><text x="${p[1]}" y="${p[2] - 17}" text-anchor="middle">${i === 6 ? '?' : p[0]}</text></g>`).join('')}`;
+  $('#mapInfo').textContent = 'Select a site to read its file.';
+  openDialog('#dMap');
+}
+function readPoi(e) {
+  const g = e.target.closest('.poi'); if (!g) return; const p = POIS[g.dataset.i];
+  $('#mapInfo').innerHTML = `<b style="color:${p[3]}">${p[0]}</b><br>${p[4]}`;
+  if (g.dataset.i == 6) { $('text', g).textContent = p[0]; unlockFragment(7); }
+}
+
+/* 4 · telemetry */
+let teleTimer;
+function openTelemetry() {
+  openDialog('#dDeer');
+  const data = fleet.map(() => Array.from({ length: 40 }, () => rand(60, 100)));
+  $('#tele').innerHTML = fleet.map(d => `<div><b class="${d.n === 'Rudolph' ? 'bad' : 'icec'}">${d.n.toUpperCase()}</b><canvas></canvas><span></span></div>`).join('');
+  const tick = () => {
+    if (!$('#dDeer').open) return clearInterval(teleTimer);
+    $$('#tele > div').forEach((el, i) => {
+      const d = fleet[i], red = d.n === 'Rudolph'; data[i].push(clamp(data[i].at(-1) + rand(-9, 9), 55, 110)); data[i].shift();
+      spark($('canvas', el), data[i], red ? '#ff4766' : '#3dffa0', 45, 120);
+      $('span', el).innerHTML = `heart ${data[i].at(-1).toFixed(0)} bpm · alt ${int(0, 40)} m<br>antler uplink ${int(82, 100)}% · magic ${d.magic.toFixed(0)}%<br>${red ? `nose output ${int(870, 990)} lumens` : `carrots today: ${3 + i % 4}`}`;
+    });
+  };
+  clearInterval(teleTimer); tick(); teleTimer = setInterval(tick, 450);
+}
+
+/* 5 · emergency protocol */
+let holdRaf, protoRunning = false;
+function openProtocol() {
+  openDialog('#dProtocol'); glitch(2); alertHits = 1;
+  if (!protoRunning) { $('#steps').innerHTML = ''; $('#hold').disabled = false; $('#hold span').textContent = 'Hold to arm'; $('#hold i').style.width = '0'; }
+}
+function initHold() {
+  const b = $('#hold'); let start = 0;
+  const stop = () => { if (!start) return; start = 0; cancelAnimationFrame(holdRaf); if (!protoRunning) $('i', b).style.width = '0'; };
+  const go = e => {
+    if (start || protoRunning || b.disabled) return; e.preventDefault(); start = performance.now();
+    const step = t => { const p = clamp((t - start) / 18); $('i', b).style.width = p + '%'; if (p >= 100) { start = 0; return fireProtocol(); } holdRaf = requestAnimationFrame(step); };
+    holdRaf = requestAnimationFrame(step);
+  };
+  b.addEventListener('pointerdown', go); ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(n => b.addEventListener(n, stop));
+  b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') go(e); }); b.addEventListener('keyup', stop);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+function fireProtocol() {
+  protoRunning = true; const b = $('#hold'); b.disabled = true; $('span', b).textContent = 'Protocol running';
+  const steps = ['Sealing the cocoa reactor', 'Lighting every candle in the workshop', 'Reindeer to full magic burn', 'Elves singing in unison on all channels', 'Broadcasting cheer into the infected sectors'];
+  log('CRITICAL', 'EMERGENCY CHRISTMAS PROTOCOL ARMED');
+  steps.forEach((s, i) => setTimeout(() => { $('#steps').insertAdjacentHTML('beforeend', `<li class="ok">✔ ${s}</li>`); log('WARNING', 'protocol: ' + s); glitch(1); }, 850 * (i + 1)));
+  setTimeout(() => {
+    setCorruption(S.corruption * .35); anomalies = []; drawAnoms(); FW.forEach(f => f.v = 100); fleet.forEach(d => d.magic = 100); protoRunning = false;
+    $('#steps').insertAdjacentHTML('beforeend', `<li class="warn">Corruption cut to ${S.corruption.toFixed(1)}%. ${S.healed ? '' : 'The source is still there.'}</li>`);
+    $('span', b).textContent = 'Protocol complete'; log('SUCCESS', 'Protocol complete. The anomaly pulled back to the dead-letter archive.');
+  }, 850 * 6);
+}
+
+/* 6 · vault */
+let dials = [0, 0, 0, 0], vaultOpen = false;
+function openVault() { openDialog('#dVault'); vaultOpen ? vaultInside() : vaultDoor(); }
+function vaultDoor(msg = '') {
+  $('#vaultBody').innerHTML = `<p style="text-align:center;margin:0">Four brass dials. The engraving reads: <i>"the day, then the month, of the night I fly."</i></p>
+  <div class="dials">${dials.map((v, i) => `<div class="dial"><button type="button" class="btn sm" data-i="${i}" data-d="1" aria-label="Dial ${i + 1} up">▲</button><output>${v}</output><button type="button" class="btn sm" data-i="${i}" data-d="-1" aria-label="Dial ${i + 1} down">▼</button></div>`).join('')}</div>
+  <div style="text-align:center"><button type="button" class="btn gold" id="turn">Open vault</button><p class="bad" role="alert">${msg}</p></div>`;
+}
+function vaultClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) { const i = +b.dataset.i; dials[i] = (dials[i] + +b.dataset.d + 10) % 10; $$('#vaultBody output')[i].textContent = dials[i]; }
+  if (b.id === 'turn') {
+    if (['2512', '2412'].includes(dials.join(''))) { vaultOpen = true; log('SUCCESS', 'Digital vault unsealed'); unlockFragment(6); vaultInside(); }
+    else { vaultDoor('The bolts do not move. Think of the date on every calendar here.'); glitch(1); log('WARNING', 'Vault: wrong combination'); }
+  }
+  if (b.id === 'restoreB') { if (!S.admin) return openAccess(); restoreList(); $('#dVault').close(); }
+}
+function vaultInside() {
+  $('#vaultBody').innerHTML = `<div class="big warn">VAULT OPEN</div><div>Santa's backup list, sealed copy. Margin note: <i class="anm">"One letter I never answered. It still bothers me."</i></div>
+  <div class="backup">${factory().map(k => `<div class="${{ nice: 'ok', naughty: 'bad', exceptional: 'warn' }[kind(k)]}">#${String(k.id).padStart(4, '0')} ${esc(k.name)} · ${esc(k.country)} · ${k.nice}/${k.naughty}</div>`).join('')}<div class="anm">#0000 ▓▓▓▓▓▓ · no return address · ?/?</div></div>
+  <button type="button" class="btn gold" id="restoreB">${S.admin ? 'Restore registry from this backup' : 'Authenticate to restore this backup'}</button>`;
+}
+function restoreList() { kids = factory(); rowCache.clear(); save(); $('#rows').innerHTML = ''; fillCountries(); render(); log('SUCCESS', 'Registry restored from the backup list'); toast('Registry restored', `${kids.length} records from backup`, '#3dffa0'); }
+
+function clockTick() {
+  const n = new Date(); $('#clock').textContent = n.toISOString().slice(11, 19);
+  let x = new Date(n.getFullYear(), 11, 25); if (n >= new Date(n.getFullYear(), 11, 26)) x = new Date(n.getFullYear() + 1, 11, 25);
+  const s = Math.floor((x - n) / 1000);
+  $('#countdown').textContent = s <= 0 ? 'IN FLIGHT' : `${Math.floor(s / 86400)}d ${String(Math.floor(s / 3600) % 24).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+function ticker() {
+  $('#tickerIn').innerHTML = ['❄️ Hall C temperature nominal', '🎁 Gift route v12.25 compiling', '🎄 Reminder: badge in with BOTH mittens', '⚠ Unsigned writes in the dead-letter archive', 'Mrs. Claus: dinner is at seven', 'Lost: one left elf shoe, curly', '⚠ If the violet frost speaks, be kind to it', 'Never share the master password with a snowman'].map(t => `<span>${t}</span>`).join('');
+}
+
+function initSecrets() {
+  drawFiles(); drawJournal(); on('frags', drawJournal);
+  $('#files').onclick = e => {
+    const b = e.target.closest('.file'); if (!b) return; const id = b.dataset.id;
+    if (S.secrets.has(id)) return unlockSecret(id);
+    if (id === 'konami') { openDialog('#dAccess'); $('#dAccess').className = ''; $('#shell').innerHTML = `<div>ARCADE PORT. Enter the old code with these keys or your keyboard.</div><div class="dpad">${[['up', '▲'], ['down', '▼'], ['left', '◀'], ['right', '▶'], ['b', 'B'], ['a', 'A']].map(([k, l]) => `<button type="button" data-k="${k}" aria-label="${k}">${l}</button>`).join('')}</div>`; return; }
+    toast('Sealed', SECRETS.find(s => s.id === id).hint, '#8fe3ff');
+  };
+  $('#shell').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) konami(b.dataset.k); });
+  let typed = '', taps = 0, tapT;
+  addEventListener('keydown', e => {
+    const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key] || e.key.toLowerCase();
+    if (e.target.id === 'pwInput') return;
+    konami(k);
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return;
+    if (e.key === '`' || e.key === '~') { e.preventDefault(); return openAccess(); }
+    if (e.key.length === 1) { typed = (typed + k).slice(-5); if (typed === 'santa') { typed = ''; e.preventDefault(); openAccess(); } }
+  });
+  $('#star').onclick = () => { clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 2000); if (++taps >= 5) { taps = 0; unlockSecret('core'); } };
+  $('#corrWord').onclick = () => { glitch(2); log('ANOMALY', 'you touched the word. ZGlkIHlvdSBnZXQgbXkgbGV0dGVy'); };
+  $('#port').onclick = openAccess;
+  $('#protoBtn').onclick = () => unlockSecret('protocol');
+  $('#calm').onclick = e => { const v = document.body.classList.toggle('calm'); e.target.setAttribute('aria-pressed', v); e.target.textContent = v ? 'Full visuals' : 'Calm visuals'; };
+  $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  $('#mapSvg').addEventListener('click', readPoi); $('#mapSvg').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); readPoi(e); } });
+  $('#vaultBody').addEventListener('click', vaultClick);
+  $('#adminBar').addEventListener('click', e => {
+    const a = e.target.closest('[data-admin]'); if (!a || !S.admin) return; const act = a.dataset.admin;
+    if (act === 'recalc') { kids.forEach(k => { k.override = null; k.last = Date.now(); }); save(); render(); log('SUCCESS', 'All eligibility recalculated from scores'); toast('Recalculated', 'Manual overrides cleared.', '#3dffa0'); }
+    if (act === 'purge') { setCorruption(S.corruption - 30); anomalies = []; drawAnoms(); log('SUCCESS', 'Santa-level purge executed'); }
+    if (act === 'surge') { setCorruption(S.corruption + 18); addAnomaly(); glitch(3); log('CRITICAL', 'Test anomaly injected by administrator'); }
+    if (act === 'restore') { if (!a.dataset.sure) { a.dataset.sure = 1; a.textContent = 'Confirm: discard all edits'; setTimeout(() => { delete a.dataset.sure; a.textContent = 'Restore factory list'; }, 3500); return; } restoreList(); }
+    if (act === 'lock') { setAdmin(false); toast('Session locked', 'Registry is read-only again.', '#ffcd57'); }
+  });
+  initHold(); ticker(); clockTick(); setInterval(clockTick, 1000);
+}
+
+/* boot */
+initFx(); initTerminal(); initRegistry(); initSecrets(); initPanels();
+if (S.healed) log('SUCCESS', 'Letter #0000 has been answered. The center remembers.');
+
+})();
+</script>
+</body></html>
