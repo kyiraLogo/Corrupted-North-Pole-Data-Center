@@ -202,6 +202,7 @@ tr.exceptional td:first-child{border-left-width:2px}tr.exceptional td:last-child
 tr.flash td{animation:flash 1s}
 @keyframes flash{25%{filter:brightness(2.6)}}
 .nm{font-weight:700;font-size:14px}
+.room{margin-left:8px;padding:1px 6px;border:1px solid var(--line2);font:10px var(--mono);color:var(--ice);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;display:inline-block}
 .score{display:grid;grid-template-columns:30px minmax(40px,90px);gap:7px;align-items:center;font:600 12px var(--mono)}
 .pill{display:inline-block;padding:2px 8px;border:1px solid currentColor;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .acts{display:flex;gap:4px;flex-wrap:wrap}
@@ -418,7 +419,7 @@ body.calm #fx,body.calm #scan,body.calm #slices{display:none}
     <div class="reg-grid">
       <div style="min-width:0">
         <div class="tools">
-          <input class="field" id="q" type="search" placeholder="Search name or country" aria-label="Search registry">
+          <input class="field" id="q" type="search" placeholder="Search name, country or room" aria-label="Search registry">
           <select class="field" id="country" aria-label="Filter by country"></select>
           <select class="field" id="elig" aria-label="Filter by eligibility"></select>
           <div class="chips" id="regFilters"></div>
@@ -443,7 +444,7 @@ body.calm #fx,body.calm #scan,body.calm #slices{display:none}
     <div class="journal" id="journal"></div>
   </section>
 
-  <footer><span>Fictional systems. All children in this registry are invented.</span><button id="port" aria-label="Unmarked service port">▚ port 25/12</button></footer>
+  <footer><span>Fictional systems. Scores for the added class and friends are random and just for fun.</span><button id="port" aria-label="Unmarked service port">▚ port 25/12</button></footer>
 </div>
 
 <div id="infection" aria-hidden="true"></div><div id="scan" aria-hidden="true"></div><div id="slices" aria-hidden="true"></div>
@@ -1066,12 +1067,45 @@ Mei Lin Chua|Singapore|87|18
 Hugo Martín|Spain|66|39
 Ava Robinson|Australia|41|69
 Santiago Vega|Argentina|76|27`;
-const factory = () => SEED.split('\n').map((l, i) => {
-  const [name, country, nice, naughty] = l.split('|');
-  return { id: i + 1, name, country, nice: +nice, naughty: +naughty, last: Date.now() - int(2, 900) * 60000, override: null };
+const EXTRA = `Miha|Slovenia|17|59|201
+Alan|Slovenia|70|24|201
+Jurij|Slovenia|91|19|202
+Jana|Slovenia|16|60|202
+Jan|Slovenia|35|74|203
+Jakob|Slovenia|46|70|203
+Špela|Slovenia|90|29|204
+Marina|Slovenia|33|89|204
+Nuša|Slovenia|79|5|205
+Laura|Slovenia|81|7|205
+Katarina|Slovenia|20|83|206
+Živa|Slovenia|23|60|206
+Ema|Slovenia|74|12|207
+Mia|Slovenia|76|17|207
+Lara|Slovenia|86|12|208
+Laura|Slovenia|81|13|208
+Janez Janša|Slovenia|43|75|
+Melanja Trump|United States|91|25|
+Tadej Pogočar|Slovenia|43|92|
+Robert Golob|Slovenia|37|73|
+Bevanda|Slovenia|89|4|
+Kim Krdesian|United States|63|26|
+Janez Novak|Slovenia|16|63|
+Truml|United States|45|59|
+Dolenci|Slovenia|29|74|
+Dončič|Slovenia|80|11|`;
+const parse = (list, extra) => list.split('\n').map(l => {
+  const [name, country, nice, naughty, room] = l.split('|');
+  return { name, country, nice: +nice, naughty: +naughty, room: room || '', extra, last: Date.now() - int(2, 900) * 60000, override: null };
 });
+const factory = () => [...parse(SEED, false), ...parse(EXTRA, true)].map((k, i) => ({ id: i + 1, ...k }));
 let kids = store.get('kids', null) || factory();
 const save = () => store.set('kids', kids);
+/* v1: add the class and friends list to registries saved before it existed */
+if (store.get('extrasV', 0) < 1) {
+  const have = new Set(kids.map(k => k.name + '|' + (k.room || ''))); let nid = Math.max(0, ...kids.map(k => k.id));
+  factory().filter(k => k.extra && !have.has(k.name + '|' + k.room)).forEach(k => kids.push({ ...k, id: ++nid }));
+  save(); store.set('extrasV', 1);
+}
 const ELIG = ['Eligible', 'Premium gift', 'Under review', 'Coal only'];
 const kind = k => k.nice >= 93 && k.naughty <= 12 ? 'exceptional' : k.naughty > k.nice ? 'naughty' : 'nice';
 const elig = k => k.override || (kind(k) === 'exceptional' ? 'Premium gift' : kind(k) === 'naughty' ? 'Coal only' : k.nice - k.naughty < 20 ? 'Under review' : 'Eligible');
@@ -1085,7 +1119,7 @@ const scoreCell = (v, c) => `<div class="score"><span>${v}</span><div class="met
 
 function rowHTML(k) {
   const e = elig(k);
-  return `<td data-l="Child"><span class="nm">${kind(k) === 'exceptional' ? '<span class="warn" title="Exceptional">★ </span>' : ''}${esc(k.name)}</span></td>
+  return `<td data-l="Child"><span class="nm">${kind(k) === 'exceptional' ? '<span class="warn" title="Exceptional">★ </span>' : ''}${esc(k.name)}</span>${k.room ? `<span class="room">Room ${esc(k.room)}</span>` : ''}</td>
   <td data-l="Country">${esc(k.country)}</td>
   <td data-l="Nice score">${scoreCell(k.nice, '#3dffa0')}</td>
   <td data-l="Naughty score">${scoreCell(k.naughty, '#ff4766')}</td>
@@ -1095,7 +1129,7 @@ function rowHTML(k) {
 }
 function selected() {
   const q = R.q.toLowerCase();
-  return kids.filter(k => (!q || (k.name + ' ' + k.country).toLowerCase().includes(q)) && (!R.country || k.country === R.country) && (!R.elig || elig(k) === R.elig) &&
+  return kids.filter(k => (!q || (k.name + ' ' + k.country + ' ' + (k.room ? 'room ' + k.room : '')).toLowerCase().includes(q)) && (!R.country || k.country === R.country) && (!R.elig || elig(k) === R.elig) &&
     (R.show === 'All' || (R.show === 'Nice' ? kind(k) !== 'naughty' : kind(k) === R.show.toLowerCase())))
     .sort((a, b) => { const va = R.key === 'elig' ? elig(a) : a[R.key], vb = R.key === 'elig' ? elig(b) : b[R.key]; return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * R.dir || a.id - b.id; });
 }
